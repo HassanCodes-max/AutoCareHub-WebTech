@@ -1,0 +1,13 @@
+{
+  "name": "autocare-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AutoCare Hub - vehicle maintenance and service management platform (MERN). Root scripts for single-service hosting.",
+  "scripts": {
+    "build": "npm ci --prefix backend --omit=dev && npm ci --prefix frontend --include=dev && npm run build --prefix frontend",
+    "start": "npm start --prefix backend"
+  },
+  "engines": {
+    "node": ">=18.18"
+  }
+}
