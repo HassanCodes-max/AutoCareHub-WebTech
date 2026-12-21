@@ -179,7 +179,7 @@ export default function Maintenance() {
                             <Icon className="h-4 w-4" />
                           </span>
                           <div className="min-w-0">
-                            <p className="font-medium text-navy-900">{r.serviceType}</p>
+                            <p className="font-medium text-heading">{r.serviceType}</p>
                             {r.description && <p className="max-w-[240px] truncate text-xs text-muted">{r.description}</p>}
                           </div>
                         </div>
@@ -206,7 +206,7 @@ export default function Maintenance() {
                           <button
                             type="button"
                             onClick={() => setToDelete(r)}
-                            className="btn btn-sm btn-icon border border-line bg-white text-danger-600 hover:bg-danger-50"
+                            className="btn btn-sm btn-icon border border-line bg-surface text-danger-600 hover:bg-danger-50"
                             aria-label="Delete record"
                           >
                             <Trash2 className="h-4 w-4" />

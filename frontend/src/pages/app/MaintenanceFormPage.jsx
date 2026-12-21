@@ -8,6 +8,8 @@ import { Input, Select, Textarea } from '../../components/ui/FormField';
 import { EmptyState, ErrorState, PageLoader } from '../../components/ui/Feedback';
 import useAsync from '../../hooks/useAsync';
 import useVehicles from '../../hooks/useVehicles';
+import useUnsavedChanges, { releaseUnsavedChanges } from '../../hooks/useUnsavedChanges';
+import BackButton from '../../components/navigation/BackButton';
 import { maintenanceApi, providerApi, getErrorMessage, getFieldErrors } from '../../services/api';
 import { SERVICE_TYPES } from '../../utils/constants';
 import { formatCurrency, formatKm, toInputDate, todayInput } from '../../utils/format';
@@ -44,6 +46,9 @@ export default function MaintenanceFormPage() {
   const [form, setForm] = useState({ ...EMPTY, serviceDate: todayInput() });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  // Becomes true after the first user edit; used to warn before leaving with unsaved changes.
+  const [touched, setTouched] = useState(false);
+  useUnsavedChanges(touched);
 
   useEffect(() => {
     if (record) {
@@ -74,16 +79,19 @@ export default function MaintenanceFormPage() {
 
   const update = (field) => (e) => {
     const { value } = e.target;
+    setTouched(true);
     setForm((f) => ({ ...f, [field]: value }));
   };
 
   const onProviderChange = (e) => {
     const provider = (providers || []).find((p) => p._id === e.target.value);
+    setTouched(true);
     setForm({ ...form, provider: e.target.value, workshopName: provider ? provider.name : form.workshopName });
   };
 
   const onVehicleChange = (e) => {
     const v = vehicles.find((x) => x._id === e.target.value);
+    setTouched(true);
     setForm({ ...form, vehicle: e.target.value, mileageAtService: !isEdit && v ? v.currentMileage : form.mileageAtService });
   };
 
@@ -124,6 +132,8 @@ export default function MaintenanceFormPage() {
       if (isEdit) await maintenanceApi.update(id, payload);
       else await maintenanceApi.create(payload);
       toast.success(isEdit ? 'Maintenance record updated.' : 'Maintenance record added.');
+      setTouched(false);
+      releaseUnsavedChanges();
       navigate(`/maintenance?vehicle=${form.vehicle}`);
     } catch (err) {
       setErrors(getFieldErrors(err));
@@ -154,7 +164,6 @@ export default function MaintenanceFormPage() {
         title={isEdit ? 'Edit maintenance record' : 'Add maintenance record'}
         description="Record a service, repair or inspection."
         backTo="/maintenance"
-        backLabel="Back to records"
       />
       <form onSubmit={handleSubmit} noValidate className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
@@ -223,9 +232,7 @@ export default function MaintenanceFormPage() {
             <Button type="submit" loading={saving} icon={Save} className="w-full">
               {isEdit ? 'Save changes' : 'Save record'}
             </Button>
-            <Button variant="secondary" onClick={() => navigate(-1)} className="w-full">
-              Cancel
-            </Button>
+            <BackButton variant="button" label="Cancel" fallback="/maintenance" className="w-full" />
           </div>
         </div>
       </form>

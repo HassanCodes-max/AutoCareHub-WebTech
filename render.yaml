@@ -26,4 +26,13 @@ services:
       - key: GEMINI_API_KEY
         sync: false # optional - leave empty to run without the AI assistant
       - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.8-flash
+      # Email reminders (see EMAIL_REMINDER_SETUP_GUIDE.md). Leave EMAIL_PROVIDER empty to keep email off.
+      - key: EMAIL_PROVIDER
+        sync: false # brevo (recommended on Render free), resend or smtp
+      - key: EMAIL_FROM
+        sync: false # a sender address verified with the provider
+      - key: BREVO_API_KEY
+        sync: false
+      - key: SCHEDULER_SECRET
+        generateValue: true # used by the external cron job that wakes the app

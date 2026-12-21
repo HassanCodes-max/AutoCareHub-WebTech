@@ -23,10 +23,10 @@ const SUGGESTIONS = [
 function TypingIndicator() {
   return (
     <div className="flex gap-3">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-brand-500">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-brand-500 dark:bg-navy-100">
         <Bot className="h-4 w-4" />
       </div>
-      <div className="flex items-center gap-1 rounded-2xl rounded-tl-md bg-white px-4 py-3 shadow-card" aria-label="Assistant is typing">
+      <div className="flex items-center gap-1 rounded-2xl rounded-tl-md bg-surface px-4 py-3 shadow-card" aria-label="Assistant is typing">
         {[0, 150, 300].map((d) => (
           <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-brand-500" style={{ animationDelay: `${d}ms` }} />
         ))}
@@ -40,10 +40,10 @@ function Message({ message }) {
   if (isUser) {
     return (
       <div className="flex justify-end gap-3">
-        <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-md bg-brand-500 px-4 py-3 text-sm text-white sm:max-w-[75%]">
+        <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-md bg-brand-500 px-4 py-3 text-sm text-navy-950 sm:max-w-[75%]">
           {message.content}
         </div>
-        <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-100 text-navy-800 sm:flex">
+        <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-100 text-heading sm:flex">
           <User className="h-4 w-4" />
         </div>
       </div>
@@ -51,10 +51,10 @@ function Message({ message }) {
   }
   return (
     <div className="flex gap-3">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-brand-500">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-brand-500 dark:bg-navy-100">
         <Bot className="h-4 w-4" />
       </div>
-      <div className={`max-w-[90%] rounded-2xl rounded-tl-md px-4 py-3 shadow-card sm:max-w-[80%] ${message.error ? 'border border-danger-100 bg-danger-50 text-danger-700' : 'bg-white text-ink'}`}>
+      <div className={`max-w-[90%] rounded-2xl rounded-tl-md px-4 py-3 shadow-card sm:max-w-[80%] ${message.error ? 'border border-danger-100 bg-danger-50 text-danger-700' : 'bg-surface text-ink'}`}>
         {message.error ? <p className="text-sm">{message.content}</p> : <MarkdownText text={message.content} />}
       </div>
     </div>
@@ -157,7 +157,7 @@ export default function Assistant() {
   const historyPanel = (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-line p-4">
-        <p className="flex items-center gap-2 text-sm font-semibold text-navy-900">
+        <p className="flex items-center gap-2 text-sm font-semibold text-heading">
           <History className="h-4 w-4" /> Conversations
         </p>
         <button type="button" className="btn btn-ghost btn-sm btn-icon lg:hidden" onClick={() => setHistoryOpen(false)} aria-label="Close history">
@@ -177,7 +177,7 @@ export default function Assistant() {
               onClick={() => openConversation(c._id)}
               className={`min-w-0 flex-1 rounded-lg px-3 py-2 text-left transition-colors ${c._id === conversationId ? 'bg-brand-50' : 'hover:bg-navy-50'}`}
             >
-              <p className="truncate text-sm font-medium text-navy-900">{c.title}</p>
+              <p className="truncate text-sm font-medium text-heading">{c.title}</p>
               <p className="truncate text-xs text-muted">
                 {c.vehicle ? `${c.vehicle.make} ${c.vehicle.model} · ` : ''}
                 {formatDateTime(c.updatedAt)}
@@ -228,9 +228,9 @@ export default function Assistant() {
           <div>
             <p className="font-semibold">The AI assistant is not configured yet</p>
             <p className="mt-1">
-              An administrator needs to add a <code className="rounded bg-white/70 px-1">GEMINI_API_KEY</code> (or set{' '}
-              <code className="rounded bg-white/70 px-1">AI_PROVIDER=openai</code> with an <code className="rounded bg-white/70 px-1">OPENAI_API_KEY</code>) to{' '}
-              <code className="rounded bg-white/70 px-1">backend/.env</code> and restart the server. Everything else in AutoCare Hub works without it.
+              An administrator needs to add a <code className="rounded bg-surface/70 px-1">GEMINI_API_KEY</code> (or set{' '}
+              <code className="rounded bg-surface/70 px-1">AI_PROVIDER=openai</code> with an <code className="rounded bg-surface/70 px-1">OPENAI_API_KEY</code>) to{' '}
+              <code className="rounded bg-surface/70 px-1">backend/.env</code> and restart the server. Everything else in AutoCare Hub works without it.
             </p>
           </div>
         </div>
@@ -241,7 +241,7 @@ export default function Assistant() {
         {historyOpen && (
           <div className="fixed inset-0 z-40 lg:hidden">
             <div className="absolute inset-0 bg-navy-950/50" onClick={() => setHistoryOpen(false)} />
-            <div className="absolute inset-y-0 right-0 w-80 max-w-[85vw] bg-white shadow-pop">{historyPanel}</div>
+            <div className="absolute inset-y-0 right-0 w-80 max-w-[85vw] bg-surface shadow-pop">{historyPanel}</div>
           </div>
         )}
 
@@ -268,7 +268,7 @@ export default function Assistant() {
           <div className="flex-1 space-y-5 overflow-y-auto bg-page/60 p-4 sm:p-6">
             {messages.length === 0 ? (
               <div className="mx-auto flex max-w-2xl flex-col items-center py-6 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-navy-900 text-brand-500">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-navy-900 text-brand-500 dark:bg-navy-100">
                   <Bot className="h-7 w-7" />
                 </div>
                 <h2 className="mt-4 text-lg font-semibold">How can I help with your vehicle today?</h2>
@@ -286,7 +286,7 @@ export default function Assistant() {
                       type="button"
                       onClick={() => send(s)}
                       disabled={sending || notConfigured}
-                      className="rounded-xl border border-line bg-white px-4 py-3 text-left text-sm text-ink transition-colors hover:border-brand-200 hover:bg-brand-50/50 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-xl border border-line bg-surface px-4 py-3 text-left text-sm text-ink transition-colors hover:border-brand-200 hover:bg-brand-50/50 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {s}
                     </button>
@@ -300,7 +300,7 @@ export default function Assistant() {
             <div ref={endRef} />
           </div>
 
-          <div className="border-t border-line bg-white p-3 sm:p-4">
+          <div className="border-t border-line bg-surface p-3 sm:p-4">
             <form
               onSubmit={(e) => {
                 e.preventDefault();

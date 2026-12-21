@@ -75,7 +75,6 @@ export default function VehicleDetails() {
         title={vehicleName(v)}
         description={`Registration ${v.registrationNumber}`}
         backTo="/vehicles"
-        backLabel="All vehicles"
         actions={
           <>
             <Button to={`/assistant?vehicle=${v._id}`} variant="secondary" icon={Bot}>
@@ -105,7 +104,7 @@ export default function VehicleDetails() {
                   <dt className="flex items-center gap-2 text-muted">
                     <Icon className="h-4 w-4 text-slate-400" /> {label}
                   </dt>
-                  <dd className="font-medium text-navy-900">{value}</dd>
+                  <dd className="font-medium text-heading">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -194,7 +193,7 @@ export default function VehicleDetails() {
                       <span className="h-2.5 w-2.5 rounded-sm" style={{ background: CATEGORY_COLORS[e.category] }} />
                       {e.category}
                     </span>
-                    <span className="font-semibold tabular-nums text-navy-900">{formatCurrency(e.total)}</span>
+                    <span className="font-semibold tabular-nums text-heading">{formatCurrency(e.total)}</span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-navy-50">
                     <div className="h-full rounded-full" style={{ width: `${(e.total / maxCategory) * 100}%`, background: CATEGORY_COLORS[e.category] }} />

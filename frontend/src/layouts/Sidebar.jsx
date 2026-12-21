@@ -5,7 +5,7 @@ import Logo from '../components/brand/Logo';
 // One sidebar design for the whole app; the user and admin areas only pass different sections.
 export default function Sidebar({ sections, homeTo, badge, open, onClose, onLogout, footer }) {
   const content = (
-    <div className="flex h-full flex-col bg-navy-900 text-slate-300">
+    <div className="flex h-full flex-col bg-navy-900 text-slate-300 dark:border-r dark:border-white/10">
       <div className="flex h-16 items-center justify-between px-5">
         <Logo to={homeTo} light />
         <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 lg:hidden" aria-label="Close menu">

@@ -128,3 +128,12 @@ Production behaviour of the server:
 ## Alternative: separate frontend host
 
 The frontend can also be hosted on Vercel or Netlify (build command `npm run build`, root directory `frontend`, output `dist`, environment variable `VITE_API_URL=https://<api-host>/api`, plus a rewrite of all paths to `/index.html`). The API host then needs `CLIENT_URL=https://<frontend-host>` and `SERVE_CLIENT=false`. The single-service setup above is simpler and is the recommended option for this project.
+
+## Email reminders on Render (optional)
+
+1. Create a Brevo account, verify a sender and create an API key ([EMAIL_REMINDER_SETUP_GUIDE.md](../EMAIL_REMINDER_SETUP_GUIDE.md), section 2).
+2. In Render → **autocare-hub** → **Environment**, add `EMAIL_PROVIDER=brevo`, `EMAIL_FROM=<verified sender>`, `BREVO_API_KEY=<key>` and `SCHEDULER_SECRET=<long random string>`, then redeploy.
+3. Because the free plan sleeps when idle, add a cron job (e.g. cron-job.org) that sends `POST https://<your-app>.onrender.com/api/scheduler/reminders` every 15 minutes with the header `X-Scheduler-Secret: <secret>`.
+4. Admin → **Settings** → **Send test email to me** to confirm.
+
+Uploaded images (profile, vehicle, logo) are stored in the Atlas database (GridFS), so they survive Render redeploys. No extra setup is needed.

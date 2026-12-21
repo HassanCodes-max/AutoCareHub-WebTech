@@ -18,6 +18,7 @@ async function start() {
   }
 
   const app = require('./app');
+  require('./services/reminders/scheduler').startScheduler();
   const server = app.listen(env.port, () => {
     console.log(`AutoCare Hub API running on http://localhost:${env.port} (${env.nodeEnv})`);
   });

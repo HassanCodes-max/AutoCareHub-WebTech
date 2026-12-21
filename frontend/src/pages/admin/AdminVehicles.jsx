@@ -73,7 +73,7 @@ export default function AdminVehicles() {
                   {vehicles.map((v) => (
                     <tr key={v._id}>
                       <td>
-                        <p className="font-medium text-navy-900">{vehicleName(v)}</p>
+                        <p className="font-medium text-heading">{vehicleName(v)}</p>
                         <p className="font-mono text-xs text-muted">{v.registrationNumber}</p>
                       </td>
                       <td>

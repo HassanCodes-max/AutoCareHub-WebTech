@@ -85,7 +85,7 @@ export default function AdminUsers() {
                   {users.map((u) => (
                     <tr key={u._id}>
                       <td>
-                        <Link to={`/admin/users/${u._id}`} className="font-medium text-navy-900 hover:text-brand-700">
+                        <Link to={`/admin/users/${u._id}`} className="font-medium text-heading hover:text-brand-700">
                           {u.name}
                         </Link>
                         <p className="text-xs text-muted">{u.email}</p>
@@ -104,7 +104,7 @@ export default function AdminUsers() {
                             <button
                               type="button"
                               onClick={() => setTarget(u)}
-                              className={`btn btn-sm ${u.isActive ? 'border border-line bg-white text-danger-600 hover:bg-danger-50' : 'btn-primary'}`}
+                              className={`btn btn-sm ${u.isActive ? 'border border-line bg-surface text-danger-600 hover:bg-danger-50' : 'btn-primary'}`}
                             >
                               {u.isActive ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
                               {u.isActive ? 'Deactivate' : 'Activate'}

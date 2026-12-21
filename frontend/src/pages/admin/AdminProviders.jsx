@@ -122,7 +122,7 @@ export default function AdminProviders() {
                   {providers.map((p) => (
                     <tr key={p._id}>
                       <td>
-                        <p className="flex items-center gap-1.5 font-medium text-navy-900">
+                        <p className="flex items-center gap-1.5 font-medium text-heading">
                           {p.name}
                           {p.isVerified && <BadgeCheck className="h-4 w-4 text-info-500" aria-label="Verified" />}
                         </p>
@@ -160,7 +160,7 @@ export default function AdminProviders() {
                           <button
                             type="button"
                             onClick={() => setToDelete(p)}
-                            className="btn btn-sm btn-icon border border-line bg-white text-danger-600 hover:bg-danger-50"
+                            className="btn btn-sm btn-icon border border-line bg-surface text-danger-600 hover:bg-danger-50"
                             aria-label="Delete provider"
                           >
                             <Trash2 className="h-4 w-4" />

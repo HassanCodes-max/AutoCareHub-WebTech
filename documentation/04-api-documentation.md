@@ -80,7 +80,10 @@ Content-Type: application/json
 | Method | Path | Access | Body / notes |
 |---|---|---|---|
 | GET | `/profile` | Owner | `{ user, stats { vehicles, records, totalExpenses } }` |
-| PUT | `/profile` | Owner | `name, email, phone, city, avatarUrl` |
+| PUT | `/profile` | Owner | `name, email, phone, city, avatarUrl`. `phone` is validated and stored as E.164 (`03001234567` → `+923001234567`) |
+| PUT | `/profile/avatar` | Owner | multipart field `image` (PNG/JPEG/WebP, ≤ 5 MB; content checked) → `{ user }` |
+| DELETE | `/profile/avatar` | Owner | Removes the photo |
+| PUT | `/profile/notifications` | Owner | `emailReminders` (bool), `daysBefore` (0-30), `timezone` (IANA) |
 | PUT | `/profile/password` | Owner | `currentPassword, newPassword` → returns a **new token**; old tokens stop working |
 
 ## Vehicles – `/vehicles`
@@ -158,10 +161,29 @@ Example `GET /api/expenses/summary?year=2026` (shortened):
 | Method | Path | Access | Body / notes |
 |---|---|---|---|
 | GET | `/reminders` | Owner | Query: `vehicle, status` (`upcoming, due_soon, overdue, completed`). Each item has computed `status, daysLeft, kmLeft`; `meta.counts` per status |
-| POST | `/reminders` | Owner | `vehicle, title`, `dueDate` and/or `dueMileage`, optional `serviceType, description` |
+| POST | `/reminders` | Owner | `vehicle, title`, `dueDate` and/or `dueMileage`, optional `serviceType, description, emailEnabled` |
 | PUT | `/reminders/:id` | Owner | Any field |
 | PATCH | `/reminders/:id/complete` | Owner | `{ "completed": true }` or `false` to reopen |
 | DELETE | `/reminders/:id` | Owner | |
+
+Each reminder also returns `emailEnabled` and `email { lastStatus, lastSentAt, lastError, ... }`.
+
+## Uploads, branding and email (added)
+
+| Method | Path | Access | Body / notes |
+|---|---|---|---|
+| PUT | `/vehicles/:id/image` | Vehicle owner | multipart `image`; other users get 404 |
+| DELETE | `/vehicles/:id/image` | Vehicle owner | |
+| GET | `/files/:key` | Public | Serves an uploaded image (random 128-bit key; long cache) |
+| GET | `/branding` | Public | `{ logoUrl, heroImageUrl }` |
+| PUT | `/admin/branding/logo` · `/admin/branding/hero` | Admin | multipart `image` |
+| DELETE | `/admin/branding/logo` · `/admin/branding/hero` | Admin | Reset to default |
+| GET | `/admin/email/status` | Admin | Provider and scheduler status (never secrets) |
+| POST | `/admin/email/test` | Admin | Sends a test email to the admin's own address (5 / 15 min) |
+| POST | `/admin/email/run` | Admin | Runs the due-reminder email check now |
+| POST | `/scheduler/reminders` | Header `X-Scheduler-Secret` | External cron trigger; returns counts only. `503 SCHEDULER_DISABLED` if no secret is configured |
+
+Upload errors: `400 NO_FILE / INVALID_UPLOAD`, `413 FILE_TOO_LARGE`, `415 UNSUPPORTED_FILE_TYPE`.
 
 ## Dashboard – `/dashboard`
 

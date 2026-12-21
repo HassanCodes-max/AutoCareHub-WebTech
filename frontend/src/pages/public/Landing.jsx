@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import { TAGLINE } from '../../utils/constants';
+import { useBranding } from '../../context/BrandingContext';
 
 const features = [
   { icon: Car, title: 'Vehicle Management', text: 'Keep every car, SUV and motorcycle in one garage with mileage, fuel type and purchase details.' },
@@ -52,30 +53,30 @@ function HeroPreview() {
             ['Services', '18', Wrench],
             ['This month', 'Rs 24k', Receipt],
           ].map(([label, value, Icon]) => (
-            <div key={label} className="rounded-xl bg-white p-3">
+            <div key={label} className="rounded-xl bg-surface p-3">
               <Icon className="h-4 w-4 text-brand-600" />
               <p className="mt-2 text-[11px] text-muted">{label}</p>
-              <p className="text-base font-bold text-navy-900">{value}</p>
+              <p className="text-base font-bold text-heading">{value}</p>
             </div>
           ))}
         </div>
-        <div className="mt-3 rounded-xl bg-white p-4">
-          <p className="text-xs font-semibold text-navy-900">Monthly expenses</p>
+        <div className="mt-3 rounded-xl bg-surface p-4">
+          <p className="text-xs font-semibold text-heading">Monthly expenses</p>
           <div className="mt-3 flex h-24 items-end gap-2">
             {[40, 62, 35, 80, 55, 70, 48, 90].map((h, i) => (
               <div key={i} className="flex-1 rounded-t bg-brand-500" style={{ height: `${h}%`, opacity: i === 7 ? 1 : 0.55 }} />
             ))}
           </div>
         </div>
-        <div className="mt-3 space-y-2 rounded-xl bg-white p-4">
+        <div className="mt-3 space-y-2 rounded-xl bg-surface p-4">
           <div className="flex items-center justify-between text-xs">
-            <span className="flex items-center gap-2 font-medium text-navy-900">
+            <span className="flex items-center gap-2 font-medium text-heading">
               <AlertOctagon className="h-4 w-4 text-danger-500" /> Oil change
             </span>
             <span className="rounded-full bg-danger-50 px-2 py-0.5 font-semibold text-danger-700">Overdue</span>
           </div>
           <div className="flex items-center justify-between text-xs">
-            <span className="flex items-center gap-2 font-medium text-navy-900">
+            <span className="flex items-center gap-2 font-medium text-heading">
               <CalendarClock className="h-4 w-4 text-warning-500" /> Insurance renewal
             </span>
             <span className="rounded-full bg-warning-50 px-2 py-0.5 font-semibold text-warning-700">Due soon</span>
@@ -86,7 +87,18 @@ function HeroPreview() {
   );
 }
 
+// Admin-uploaded vehicle photo (Admin > Settings); the illustrated preview is the default.
+function HeroPhoto({ src }) {
+  return (
+    <div className="relative">
+      <div className="absolute -inset-6 rounded-[2rem] bg-gradient-to-tr from-brand-500/25 via-info-500/10 to-transparent blur-2xl" aria-hidden="true" />
+      <img src={src} alt="A well-maintained vehicle" className="relative aspect-[16/10] w-full rounded-2xl border border-white/10 object-cover shadow-pop" />
+    </div>
+  );
+}
+
 export default function Landing() {
+  const { heroImageUrl } = useBranding();
   return (
     <>
       {/* Hero */}
@@ -125,7 +137,7 @@ export default function Landing() {
               ))}
             </ul>
           </div>
-          <HeroPreview />
+          {heroImageUrl ? <HeroPhoto src={heroImageUrl} /> : <HeroPreview />}
         </div>
       </section>
 
@@ -140,7 +152,7 @@ export default function Landing() {
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {features.map(({ icon: Icon, title, text }) => (
               <div key={title} className="card p-6 transition-shadow hover:shadow-card-hover">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 text-brand-500">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 text-brand-500 dark:bg-navy-100">
                   <Icon className="h-5 w-5" />
                 </div>
                 <h3 className="mt-4 font-semibold">{title}</h3>
@@ -152,7 +164,7 @@ export default function Landing() {
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className="scroll-mt-16 bg-white py-20">
+      <section id="how-it-works" className="scroll-mt-16 bg-surface py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-sm font-semibold uppercase tracking-wider text-brand-600">How it works</p>
@@ -161,7 +173,7 @@ export default function Landing() {
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {steps.map((s) => (
               <div key={s.n} className="relative rounded-2xl border border-line p-6">
-                <span className="text-4xl font-extrabold text-brand-500/25">{s.n}</span>
+                <span className="text-4xl font-extrabold text-brand-500/25" aria-hidden="true">{s.n}</span>
                 <h3 className="mt-2 text-lg font-semibold">{s.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{s.text}</p>
               </div>
@@ -197,15 +209,15 @@ export default function Landing() {
             </p>
           </div>
           <div className="space-y-4 rounded-2xl border border-white/10 bg-navy-800 p-5 shadow-pop" aria-hidden="true">
-            <div className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-brand-500 px-4 py-3 text-sm text-white">
+            <div className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-brand-500 px-4 py-3 text-sm text-navy-950">
               What service should I schedule next for my Corolla?
             </div>
             <div className="flex gap-3">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-brand-500">
                 <Bot className="h-4 w-4" />
               </div>
-              <div className="rounded-2xl rounded-tl-md bg-white px-4 py-3 text-sm text-ink">
-                <p className="font-semibold text-navy-900">Based on your records:</p>
+              <div className="rounded-2xl rounded-tl-md bg-surface px-4 py-3 text-sm text-ink">
+                <p className="font-semibold text-heading">Based on your records:</p>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
                   <li>Your last oil change was about 2,500 km ago, so the next one is due soon.</li>
                   <li>Your inspection noted rear tyres at 40% tread; plan a replacement around 87,000 km.</li>
@@ -250,7 +262,7 @@ export default function Landing() {
       </section>
 
       {/* CTA */}
-      <section className="bg-white py-20">
+      <section className="bg-surface py-20">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Take control of your vehicle maintenance</h2>
           <p className="mx-auto mt-4 max-w-xl text-muted">Create an account, add your vehicles and let AutoCare Hub keep track of the rest.</p>

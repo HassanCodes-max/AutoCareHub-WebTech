@@ -70,7 +70,7 @@ export default function AdminDashboard() {
                   <CartesianGrid vertical={false} stroke={CHART.grid} />
                   <XAxis dataKey="label" {...axisProps} />
                   <YAxis {...axisProps} allowDecimals={false} />
-                  <Tooltip cursor={{ fill: 'rgba(23,42,70,0.05)' }} content={<ChartTooltip formatter={countFormat} />} />
+                  <Tooltip cursor={{ fill: CHART.cursor }} content={<ChartTooltip formatter={countFormat} />} />
                   <Bar dataKey="count" name="New users" fill={CHART.primary} radius={[4, 4, 0, 0]} maxBarSize={44} />
                 </BarChart>
               </ResponsiveContainer>
@@ -84,7 +84,7 @@ export default function AdminDashboard() {
               <div className="h-44">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={types} dataKey="count" nameKey="name" innerRadius="55%" outerRadius="90%" stroke="#fff" strokeWidth={2}>
+                    <Pie data={types} dataKey="count" nameKey="name" innerRadius="55%" outerRadius="90%" stroke={CHART.gap} strokeWidth={2}>
                       {types.map((t2) => (
                         <Cell key={t2.name} fill={t2.fill} />
                       ))}
@@ -119,7 +119,7 @@ export default function AdminDashboard() {
                     <CartesianGrid horizontal={false} stroke={CHART.grid} />
                     <XAxis type="number" {...axisProps} allowDecimals={false} />
                     <YAxis type="category" dataKey="name" {...axisProps} width={150} />
-                    <Tooltip cursor={{ fill: 'rgba(23,42,70,0.05)' }} content={<ChartTooltip formatter={countFormat} />} />
+                    <Tooltip cursor={{ fill: CHART.cursor }} content={<ChartTooltip formatter={countFormat} />} />
                     <Bar dataKey="count" name="Records" fill={CHART.navy} radius={[0, 4, 4, 0]} maxBarSize={22} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -135,7 +135,7 @@ export default function AdminDashboard() {
             {data.recentUsers.map((u) => (
               <li key={u._id} className="flex items-center gap-3 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <Link to={`/admin/users/${u._id}`} className="block truncate text-sm font-medium text-navy-900 hover:text-brand-700">
+                  <Link to={`/admin/users/${u._id}`} className="block truncate text-sm font-medium text-heading hover:text-brand-700">
                     {u.name}
                   </Link>
                   <p className="truncate text-xs text-muted">

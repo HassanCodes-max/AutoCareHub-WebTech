@@ -50,9 +50,14 @@ export const CATEGORY_COLORS = {
 };
 export const SERIES_COLORS = ['#257DE0', '#F47230', '#00B894', '#F2A600', '#EE7FAC', '#008A17', '#6A4CE2'];
 
+// Neutral chart colours read the theme tokens, so axes, grid lines and the navy series
+// adapt to light and dark mode automatically.
 export const CHART = {
   primary: '#22C55E',
-  navy: '#172A46',
-  grid: '#E2E8F0',
-  axis: '#64748B',
+  navy: 'rgb(var(--c-chart-navy))',
+  grid: 'rgb(var(--c-line))',
+  axis: 'rgb(var(--c-muted))',
+  cursor: 'rgb(var(--c-heading) / 0.06)',
+  // Surface-coloured gap between adjacent segments (pie slices, stacked bars).
+  gap: 'rgb(var(--c-surface))',
 };

@@ -7,7 +7,7 @@ import { reminderApi, getErrorMessage, getFieldErrors } from '../../services/api
 import { SERVICE_TYPES } from '../../utils/constants';
 import { toInputDate } from '../../utils/format';
 
-const EMPTY = { vehicle: '', title: '', serviceType: '', description: '', dueDate: '', dueMileage: '' };
+const EMPTY = { vehicle: '', title: '', serviceType: '', description: '', dueDate: '', dueMileage: '', emailEnabled: true };
 
 export default function ReminderFormModal({ open, onClose, onSaved, reminder, vehicleOptions, defaultVehicle = '' }) {
   const [form, setForm] = useState(EMPTY);
@@ -26,6 +26,7 @@ export default function ReminderFormModal({ open, onClose, onSaved, reminder, ve
             description: reminder.description || '',
             dueDate: toInputDate(reminder.dueDate),
             dueMileage: reminder.dueMileage ?? '',
+            emailEnabled: reminder.emailEnabled !== false,
           }
         : { ...EMPTY, vehicle: defaultVehicle || vehicleOptions[0]?.value || '' }
     );
@@ -102,7 +103,28 @@ export default function ReminderFormModal({ open, onClose, onSaved, reminder, ve
           error={errors.dueMileage}
           placeholder="e.g. 60000"
         />
-        <Textarea label="Notes" className="sm:col-span-2" value={form.description} onChange={update('description')} rows={2} />
+        <Textarea
+          label="Notes"
+          className="sm:col-span-2"
+          value={form.description}
+          onChange={update('description')}
+          rows={2}
+          placeholder="e.g. Use 5W-30 synthetic oil"
+        />
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 sm:col-span-2">
+          <input
+            type="checkbox"
+            className="mt-0.5 h-4 w-4 rounded border-line accent-brand-500"
+            checked={form.emailEnabled}
+            onChange={(e) => setForm((f) => ({ ...f, emailEnabled: e.target.checked }))}
+          />
+          <span>
+            <span className="block text-sm font-medium text-heading">Email me about this reminder</span>
+            <span className="block text-xs text-muted">
+              Sent to your account email before and on the due date (timing is set in My Profile → Email reminders).
+            </span>
+          </span>
+        </label>
       </form>
     </Modal>
   );

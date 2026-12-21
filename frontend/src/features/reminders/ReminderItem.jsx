@@ -1,4 +1,4 @@
-import { CalendarDays, Check, Gauge, Pencil, RotateCcw, Trash2 } from 'lucide-react';
+import { AlarmClock, CalendarDays, Check, Gauge, MailCheck, MailWarning, MailX, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { StatusBadge } from '../../components/ui/Badge';
 import { formatDate, formatKm, formatNumber, relativeDays, vehicleName } from '../../utils/format';
 
@@ -20,12 +20,40 @@ export function dueSummary(r) {
   return parts.join(' · ');
 }
 
-export default function ReminderItem({ reminder: r, onToggle, onEdit, onDelete, compact = false, showVehicle = true }) {
+// Short, honest description of the email side of a reminder.
+function EmailStatus({ r }) {
+  if (r.status === 'completed') return null;
+  if (r.emailEnabled === false) {
+    return (
+      <span className="inline-flex items-center gap-1" title="Email reminders are off for this reminder">
+        <MailX className="h-3.5 w-3.5" /> Email off
+      </span>
+    );
+  }
+  const e = r.email || {};
+  if (e.lastStatus === 'failed') {
+    return (
+      <span className="inline-flex items-center gap-1 text-warning-700" title={e.lastError || ''}>
+        <MailWarning className="h-3.5 w-3.5" /> Email not delivered yet
+      </span>
+    );
+  }
+  if (e.lastStatus === 'sent' && e.lastSentAt) {
+    return (
+      <span className="inline-flex items-center gap-1">
+        <MailCheck className="h-3.5 w-3.5 text-brand-600" /> Emailed {formatDate(e.lastSentAt)}
+      </span>
+    );
+  }
+  return null;
+}
+
+export default function ReminderItem({ reminder: r, onToggle, onEdit, onDelete, onSnooze, compact = false, showVehicle = true }) {
   return (
-    <div className={`flex flex-col gap-3 rounded-xl border border-line border-l-4 bg-white p-4 sm:flex-row sm:items-center ${BORDER[r.status]}`}>
+    <div className={`flex flex-col gap-3 rounded-xl border border-line border-l-4 bg-surface p-4 sm:flex-row sm:items-center ${BORDER[r.status]}`}>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className={`font-semibold ${r.status === 'completed' ? 'text-muted line-through' : 'text-navy-900'}`}>{r.title}</p>
+          <p className={`font-semibold ${r.status === 'completed' ? 'text-muted line-through' : 'text-heading'}`}>{r.title}</p>
           <StatusBadge status={r.status} />
         </div>
         <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
@@ -42,6 +70,7 @@ export default function ReminderItem({ reminder: r, onToggle, onEdit, onDelete, 
           )}
           {dueSummary(r) && <span className="font-medium text-ink">{dueSummary(r)}</span>}
           {r.status === 'completed' && r.completedAt && <span>Completed {formatDate(r.completedAt)}</span>}
+          {!compact && <EmailStatus r={r} />}
         </div>
         {!compact && r.description && <p className="mt-1.5 text-sm text-ink/80">{r.description}</p>}
       </div>
@@ -56,6 +85,17 @@ export default function ReminderItem({ reminder: r, onToggle, onEdit, onDelete, 
             {r.isCompleted ? <RotateCcw className="h-4 w-4" /> : <Check className="h-4 w-4" />}
             {r.isCompleted ? 'Reopen' : 'Done'}
           </button>
+          {onSnooze && !r.isCompleted && r.dueDate && (
+            <button
+              type="button"
+              onClick={() => onSnooze(r)}
+              className="btn btn-secondary btn-sm btn-icon"
+              aria-label="Snooze: move the due date one week later"
+              title="Snooze 1 week"
+            >
+              <AlarmClock className="h-4 w-4" />
+            </button>
+          )}
           {onEdit && (
             <button type="button" onClick={() => onEdit(r)} className="btn btn-secondary btn-sm btn-icon" aria-label="Edit reminder">
               <Pencil className="h-4 w-4" />
@@ -65,7 +105,7 @@ export default function ReminderItem({ reminder: r, onToggle, onEdit, onDelete, 
             <button
               type="button"
               onClick={() => onDelete(r)}
-              className="btn btn-sm btn-icon border border-line bg-white text-danger-600 hover:bg-danger-50"
+              className="btn btn-sm btn-icon border border-line bg-surface text-danger-600 hover:bg-danger-50"
               aria-label="Delete reminder"
             >
               <Trash2 className="h-4 w-4" />

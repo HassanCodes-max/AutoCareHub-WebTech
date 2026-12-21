@@ -73,11 +73,11 @@ export default function Providers() {
             {providers.map((p) => (
               <Link key={p._id} to={`/providers/${p._id}`} className="card group flex flex-col p-5 transition-shadow hover:shadow-card-hover">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-brand-500">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-brand-500 dark:bg-navy-100">
                     <Store className="h-5 w-5" />
                   </span>
                   <div className="min-w-0">
-                    <h3 className="flex items-center gap-1.5 font-semibold text-navy-900 group-hover:text-brand-700">
+                    <h3 className="flex items-center gap-1.5 font-semibold text-heading group-hover:text-brand-700">
                       <span className="truncate">{p.name}</span>
                       {p.isVerified && <BadgeCheck className="h-4 w-4 shrink-0 text-info-500" aria-label="Verified" />}
                     </h3>

@@ -68,12 +68,12 @@ export function Tabs({ tabs, value, onChange }) {
           type="button"
           onClick={() => onChange(tab.value)}
           className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-            value === tab.value ? 'bg-white text-navy-900 shadow-card' : 'text-muted hover:text-ink'
+            value === tab.value ? 'bg-surface text-heading shadow-card' : 'text-muted hover:text-ink'
           }`}
         >
           {tab.label}
           {tab.count !== undefined && (
-            <span className={`rounded-full px-1.5 text-xs ${value === tab.value ? 'bg-brand-50 text-brand-700' : 'bg-white/70'}`}>
+            <span className={`rounded-full px-1.5 text-xs ${value === tab.value ? 'bg-brand-50 text-brand-700' : 'bg-surface/70'}`}>
               {tab.count}
             </span>
           )}

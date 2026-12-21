@@ -5,6 +5,7 @@ import Logo from '../components/brand/Logo';
 import Button from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
 import { TAGLINE } from '../utils/constants';
+import ThemeToggle from '../components/theme/ThemeToggle';
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -17,7 +18,7 @@ function NavItem({ link, onClick }) {
   const base = 'rounded-lg px-3 py-2 text-sm font-medium transition-colors';
   if (link.hash) {
     return (
-      <a href={link.to} onClick={onClick} className={`${base} text-slate-600 hover:text-navy-900`}>
+      <a href={link.to} onClick={onClick} className={`${base} text-muted hover:text-heading`}>
         {link.label}
       </a>
     );
@@ -27,7 +28,7 @@ function NavItem({ link, onClick }) {
       to={link.to}
       end={link.end}
       onClick={onClick}
-      className={({ isActive }) => `${base} ${isActive ? 'text-navy-900' : 'text-slate-600 hover:text-navy-900'}`}
+      className={({ isActive }) => `${base} ${isActive ? 'text-heading' : 'text-muted hover:text-heading'}`}
     >
       {link.label}
     </NavLink>
@@ -40,8 +41,8 @@ export default function PublicLayout() {
   const appHome = isAdmin ? '/admin' : '/dashboard';
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-white/85 backdrop-blur">
+    <div className="flex min-h-screen flex-col bg-surface dark:bg-page">
+      <header className="sticky top-0 z-30 border-b border-line/70 bg-surface/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Logo />
           <nav className="hidden items-center gap-1 md:flex">
@@ -50,6 +51,7 @@ export default function PublicLayout() {
             ))}
           </nav>
           <div className="hidden items-center gap-2 md:flex">
+            <ThemeToggle />
             {isAuthenticated ? (
               <Button to={appHome}>Open dashboard</Button>
             ) : (
@@ -61,12 +63,15 @@ export default function PublicLayout() {
               </>
             )}
           </div>
-          <button type="button" className="btn btn-ghost btn-icon md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <div className="flex items-center gap-1 md:hidden">
+            <ThemeToggle />
+            <button type="button" className="btn btn-ghost btn-icon" onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
         {open && (
-          <div className="border-t border-line bg-white px-4 pb-4 md:hidden">
+          <div className="border-t border-line bg-surface px-4 pb-4 md:hidden">
             <nav className="flex flex-col py-2">
               {links.map((l) => (
                 <NavItem key={l.label} link={l} onClick={() => setOpen(false)} />

@@ -21,7 +21,7 @@ Features and rules:
 - Registration with client and server validation (password 8+ characters with a letter and a number, live strength hints, confirm password).
 - Passwords hashed with bcrypt; JWT issued on login/registration.
 - Secure logout invalidates the token on the server (`tokenVersion`), not only in the browser.
-- Profile editing (name, email, phone, city, profile picture URL) and password change (returns a fresh token and signs out other sessions).
+- Profile editing (name, email, phone with country selector, city), profile photo upload from the device, email reminder preferences, and password change (returns a fresh token and signs out other sessions).
 - Roles `owner` and `admin`; owners cannot reach admin pages (UI guard **and** API `403`).
 - Deactivated accounts cannot log in or use existing tokens.
 - An expired or revoked token logs the user out automatically with a message.
@@ -39,7 +39,7 @@ Features and rules:
 - Details page: specifications, cost summary by category, recent service timeline, reminders, quick actions.
 - Registration number is unique per owner (`409` with a clear message).
 - Delete with a confirmation dialog that explains which related data is removed.
-- Image URL with a graceful fallback illustration if the image fails to load.
+- Vehicle photo uploaded from the device (preview, replace, remove) with a fallback illustration when there is no photo.
 
 ## Module 3 – Admin Panel
 

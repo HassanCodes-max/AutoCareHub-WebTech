@@ -2,7 +2,7 @@ import { AlertOctagon, CheckCircle2, Clock, CalendarClock } from 'lucide-react';
 import { REMINDER_STATUS } from '../../utils/constants';
 
 const TONES = {
-  neutral: 'bg-navy-50 text-navy-700 ring-navy-100',
+  neutral: 'bg-navy-50 text-heading ring-navy-100',
   success: 'bg-brand-50 text-brand-700 ring-brand-200',
   warning: 'bg-warning-50 text-warning-700 ring-warning-100',
   danger: 'bg-danger-50 text-danger-700 ring-danger-100',

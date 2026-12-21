@@ -1,14 +1,16 @@
-import { ChevronLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import BackButton from '../navigation/BackButton';
 
-export default function PageHeader({ title, description, actions, backTo, backLabel = 'Back' }) {
+/**
+ * Page title block. `backTo` adds a Back control: it returns to the previous in-app page and
+ * uses `backTo` only when the page was opened directly (no in-app history).
+ */
+export default function PageHeader({ title, description, actions, backTo }) {
   return (
     <div className="mb-6">
       {backTo && (
-        <Link to={backTo} className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink">
-          <ChevronLeft className="h-4 w-4" />
-          {backLabel}
-        </Link>
+        <div className="mb-2">
+          <BackButton fallback={backTo} />
+        </div>
       )}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">

@@ -57,7 +57,6 @@ export default function AdminUserDetails() {
         title={u.name}
         description={u.email}
         backTo="/admin/users"
-        backLabel="All users"
         actions={
           !isSelf && (
             <>
@@ -111,7 +110,7 @@ export default function AdminUserDetails() {
               {vehicles.map((v) => (
                 <li key={v._id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                   <div>
-                    <p className="font-medium text-navy-900">{vehicleName(v)}</p>
+                    <p className="font-medium text-heading">{vehicleName(v)}</p>
                     <p className="text-xs text-muted">
                       {v.registrationNumber} · {v.vehicleType} · {v.fuelType}
                     </p>
@@ -132,7 +131,7 @@ export default function AdminUserDetails() {
               {activity.map((a) => (
                 <li key={a._id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                   <div className="min-w-0">
-                    <p className="font-mono text-xs font-semibold text-navy-800">{a.action}</p>
+                    <p className="font-mono text-xs font-semibold text-heading">{a.action}</p>
                     {a.details && <p className="truncate text-xs text-muted">{a.details}</p>}
                   </div>
                   <span className="shrink-0 text-xs text-muted">{formatDateTime(a.createdAt)}</span>

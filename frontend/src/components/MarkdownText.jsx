@@ -5,7 +5,7 @@ import { Fragment } from 'react';
 function renderInline(text) {
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
     part.startsWith('**') && part.endsWith('**') ? (
-      <strong key={i} className="font-semibold text-navy-900">
+      <strong key={i} className="font-semibold text-heading">
         {part.slice(2, -2)}
       </strong>
     ) : (
@@ -50,7 +50,7 @@ export default function MarkdownText({ text }) {
       {blocks.map((b, i) => {
         if (b.type === 'h') {
           return (
-            <p key={i} className="pt-1 font-semibold text-navy-900">
+            <p key={i} className="pt-1 font-semibold text-heading">
               {renderInline(b.text)}
             </p>
           );

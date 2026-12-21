@@ -11,6 +11,7 @@ This page records the tests that were **actually run** on the final code, how to
 | End-to-end UI test | Headless Microsoft Edge driven by Playwright, against the seeded demo (`npm run dev:memory` + `npm run dev`) | test script used during development (not shipped) | **42 passed, 0 failed, 0 browser console errors** |
 | Production / hosting mode | Clean copy built with the root `npm run build` (`NODE_ENV=production`), started with `npm start`, same UI test run against it | see [Deployment Guide](10-deployment-guide.md) | **42 passed, 0 failed, 0 browser errors** (security headers active, deep links work, other origins get `403`) |
 | AI error handling | Direct calls to the Gemini and OpenAI provider modules with an invalid key | manual script | Both providers returned a clear `502 AI_PROVIDER_REJECTED` message |
+| Hosted site (Render + Atlas) | Read-only browser check of the public URL as owner and admin, plus a live AI question | — | **15 pages passed, 0 browser errors**; AI answered with the vehicle's real data |
 | Visual review | Screenshots of every page at desktop (1440 px) and mobile (390 px) widths | `screenshots/` folder | Reviewed; layout issues found were fixed (chart axis labels, dashboard dates) |
 
 ## Functional checklist
@@ -77,7 +78,8 @@ This page records the tests that were **actually run** on the final code, how to
 - ✅ Without an API key: status shows *not configured*, chat returns `503 AI_NOT_CONFIGURED`, UI shows a setup message, other pages keep working *(S, U)*
 - ✅ Context builder includes the selected vehicle's records, reminders and expenses *(S)*
 - ✅ Invalid API key → readable `502` error for both Gemini and OpenAI *(manual script)*
-- ⚠️ **Not tested:** a real AI answer. No API key was available during development, so successful responses from Gemini/OpenAI have not been verified. Add a key to `backend/.env` and test before the demonstration.
+- ✅ Real answer on the hosted site (Gemini `gemini-3.8-flash`): asked about the seeded Corolla, the reply correctly cited its last oil change (10 Oct 2026, 83,900 km, Rs 7,800), the rear tyres due at 87,000 km and the next oil change reminder *(live check, 19 Dec 2026)*
+- ✅ Retired model names (e.g. `gemini-2.5-flash` for new Google accounts) return a clear `502` instead of crashing; the default model was updated to `gemini-3.8-flash`
 
 ### Security & general
 
@@ -106,7 +108,31 @@ This page records the tests that were **actually run** on the final code, how to
 
 ## Known limitations
 
-- Real AI responses are untested (no key available during development).
 - The automated UI test is a development tool and is not part of the submitted project; the smoke test is included.
 - No automated unit tests for individual React components.
-- Email/SMS reminders are not implemented (see *Future Enhancements*).
+- Email reminders are implemented and tested against a local fake SMTP server (`npm run test:features`); delivery to a real inbox depends on configuring a provider (see `EMAIL_REMINDER_SETUP_GUIDE.md`). SMS is not implemented.
+
+## Enhancement release
+
+Automated (`npm run test:features`, 71 checks):
+- ✅ Phone numbers normalised to E.164 (`03001234567` → `+923001234567`); too short or alphabetic numbers rejected; international numbers accepted
+- ✅ Notification preferences validated (timezone, days before)
+- ✅ Profile photo: upload, served with the correct type, replace (old file deleted), remove; SVG, fake `.png` and oversize files rejected (415/413); login required
+- ✅ Vehicle photo: owner only (other user → 404); photo deleted with the vehicle
+- ✅ Branding: public read; owners get 403; admin upload/reset; unknown asset → 404
+- ✅ Reminder emails: due today / advance / mileage-soon sent; completed, email-disabled and opted-out skipped; second run sends nothing; reschedule sends again; two simultaneous runs send once; example.com skipped; 550 rejection recorded and not retried; temporary failure retried after back-off
+- ✅ Scheduler endpoint: wrong, missing or URL secret → 401; header secret → counts only
+- ✅ Admin email status never leaks the SMTP password; the test email goes only to the admin
+
+Browser (headless Edge, development only):
+- ✅ All public, owner and admin pages in light **and** dark: no text under 3:1 contrast, no white panels in dark mode, no horizontal overflow
+- ✅ Theme toggle, persistence after reload/navigation, OS preference on first visit, no flash before the app loads
+- ✅ Ask AI Assistant shortcut right of the greeting (desktop), below it at 390 px, opens the assistant
+- ✅ Profile photo picker: preview, cancel, save, remove, wrong type message
+- ✅ Back to the previous page; direct link falls back to the list; unsaved-changes dialog; vehicle photo saved with the form
+- ✅ Register: placeholders, +92 default, +44 paste switches country, mismatch/required errors, focus on first error, show/hide password; failed login clears the password
+- ✅ Admin logo upload updates sidebar, favicon and logged-out login page; reset restores default
+- ✅ 360 / 430 / 768 px in dark mode without overflow
+
+Not tested (requires owner accounts/credentials): real inbox delivery via Brevo/Gmail/Resend, the external cron service, and the enhancement on the live Render site.
+

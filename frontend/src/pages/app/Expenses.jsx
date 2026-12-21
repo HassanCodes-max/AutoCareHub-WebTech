@@ -188,7 +188,7 @@ export default function Expenses() {
                           <button
                             type="button"
                             onClick={() => setToDelete(e)}
-                            className="btn btn-sm btn-icon border border-line bg-white text-danger-600 hover:bg-danger-50"
+                            className="btn btn-sm btn-icon border border-line bg-surface text-danger-600 hover:bg-danger-50"
                             aria-label="Delete expense"
                           >
                             <Trash2 className="h-4 w-4" />

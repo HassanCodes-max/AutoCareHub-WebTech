@@ -1,9 +1,11 @@
 import { CheckCircle2 } from 'lucide-react';
 import { TAGLINE } from '../../utils/constants';
+import { useBranding } from '../../context/BrandingContext';
 
 const points = ['All your vehicles in one dashboard', 'Automatic service reminders', 'Expense reports with charts', 'AI maintenance assistant'];
 
 export default function AuthShell({ title, subtitle, children }) {
+  const { heroImageUrl } = useBranding();
   return (
     <div className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-navy-900 lg:block">
@@ -21,6 +23,9 @@ export default function AuthShell({ title, subtitle, children }) {
               </li>
             ))}
           </ul>
+          {heroImageUrl && (
+            <img src={heroImageUrl} alt="" className="mt-10 aspect-[16/9] w-full max-w-md rounded-2xl border border-white/10 object-cover shadow-pop" />
+          )}
         </div>
       </div>
       <div className="flex items-center justify-center bg-page px-4 py-12 sm:px-6">

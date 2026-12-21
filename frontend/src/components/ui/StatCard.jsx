@@ -1,6 +1,6 @@
 const ACCENTS = {
   green: 'bg-brand-50 text-brand-600',
-  navy: 'bg-navy-100 text-navy-800',
+  navy: 'bg-navy-100 text-heading',
   blue: 'bg-info-50 text-info-700',
   amber: 'bg-warning-50 text-warning-700',
   red: 'bg-danger-50 text-danger-600',
@@ -19,7 +19,7 @@ export default function StatCard({ label, value, icon: Icon, accent = 'green', h
         {loading ? (
           <div className="mt-2 h-7 w-24 animate-pulse rounded bg-navy-50" />
         ) : (
-          <p className="mt-1 truncate text-2xl font-bold tracking-tight text-navy-900">{value}</p>
+          <p className="mt-1 truncate text-2xl font-bold tracking-tight text-heading">{value}</p>
         )}
         {hint && !loading && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
       </div>

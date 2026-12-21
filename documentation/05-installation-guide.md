@@ -126,7 +126,7 @@ Open <http://localhost:5173> and log in with a seeded account.
    ```ini
    AI_PROVIDER=gemini
    GEMINI_API_KEY=<your key>
-   GEMINI_MODEL=gemini-2.5-flash
+   GEMINI_MODEL=gemini-3.8-flash
    ```
 3. Restart the backend (`Ctrl + C`, then `npm run dev`).
 

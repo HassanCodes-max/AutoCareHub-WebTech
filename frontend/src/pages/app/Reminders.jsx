@@ -13,6 +13,7 @@ import ReminderFormModal from '../../features/reminders/ReminderFormModal';
 import useAsync from '../../hooks/useAsync';
 import useVehicles from '../../hooks/useVehicles';
 import { reminderApi, getErrorMessage } from '../../services/api';
+import { formatDate } from '../../utils/format';
 
 export default function Reminders() {
   const [params, setParams] = useSearchParams();
@@ -34,6 +35,21 @@ export default function Reminders() {
     try {
       await reminderApi.setCompleted(r._id, !r.isCompleted);
       toast.success(r.isCompleted ? 'Reminder reopened.' : 'Nice! Reminder marked as completed.');
+      reload();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
+  };
+
+  // Snooze: push the due date one week past today or the current due date (whichever is later).
+  const snooze = async (r) => {
+    const today = new Date();
+    const base = new Date(Math.max(new Date(r.dueDate).getTime(), Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())));
+    base.setUTCDate(base.getUTCDate() + 7);
+    const dueDate = base.toISOString().slice(0, 10);
+    try {
+      await reminderApi.update(r._id, { dueDate });
+      toast.success(`Snoozed: now due ${formatDate(dueDate)}.`);
       reload();
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -122,6 +138,7 @@ export default function Reminders() {
               key={r._id}
               reminder={r}
               onToggle={toggle}
+              onSnooze={snooze}
               onEdit={(rem) => setModal({ open: true, reminder: rem })}
               onDelete={setToDelete}
             />

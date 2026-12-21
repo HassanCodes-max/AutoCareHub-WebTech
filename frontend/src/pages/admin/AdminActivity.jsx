@@ -47,7 +47,7 @@ export default function AdminActivity() {
                   <CartesianGrid vertical={false} stroke={CHART.grid} />
                   <XAxis dataKey="label" {...axisProps} interval="preserveStartEnd" />
                   <YAxis {...axisProps} allowDecimals={false} />
-                  <Tooltip cursor={{ fill: 'rgba(23,42,70,0.05)' }} content={<ChartTooltip formatter={(v) => v} />} />
+                  <Tooltip cursor={{ fill: CHART.cursor }} content={<ChartTooltip formatter={(v) => v} />} />
                   <Bar dataKey="count" name="Actions" fill={CHART.primary} radius={[4, 4, 0, 0]} maxBarSize={28} />
                 </BarChart>
               </ResponsiveContainer>
@@ -120,7 +120,7 @@ export default function AdminActivity() {
                         )}
                       </td>
                       <td>
-                        <span className="rounded-md bg-navy-50 px-2 py-1 font-mono text-xs font-semibold text-navy-800">{l.action}</span>
+                        <span className="rounded-md bg-navy-50 px-2 py-1 font-mono text-xs font-semibold text-heading">{l.action}</span>
                       </td>
                       <td className="max-w-[300px] truncate text-muted">{l.details || '—'}</td>
                     </tr>

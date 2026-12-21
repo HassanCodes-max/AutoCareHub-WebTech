@@ -99,7 +99,7 @@ export default function ExpenseReports() {
                       <CartesianGrid vertical={false} stroke={CHART.grid} />
                       <XAxis dataKey="label" {...axisProps} />
                       <YAxis {...axisProps} width={64} tickFormatter={formatCompactCurrency} />
-                      <Tooltip cursor={{ fill: 'rgba(23,42,70,0.05)' }} content={<ChartTooltip />} />
+                      <Tooltip cursor={{ fill: CHART.cursor }} content={<ChartTooltip />} />
                       <Bar dataKey="total" name="Expenses" fill={CHART.primary} radius={[4, 4, 0, 0]} maxBarSize={36} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -132,7 +132,7 @@ export default function ExpenseReports() {
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
-                      <Pie data={categories} dataKey="total" nameKey="category" innerRadius="58%" outerRadius="90%" paddingAngle={1} stroke="#fff" strokeWidth={2}>
+                      <Pie data={categories} dataKey="total" nameKey="category" innerRadius="58%" outerRadius="90%" paddingAngle={1} stroke={CHART.gap} strokeWidth={2}>
                         {categories.map((c) => (
                           <Cell key={c.category} fill={c.fill} />
                         ))}
@@ -147,7 +147,7 @@ export default function ExpenseReports() {
                       <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: c.fill }} />
                       <span className="text-ink">{c.category}</span>
                       <span className="ml-auto tabular-nums text-muted">{((c.total / data.total) * 100).toFixed(1)}%</span>
-                      <span className="w-28 text-right font-semibold tabular-nums text-navy-900">{formatCurrency(c.total)}</span>
+                      <span className="w-28 text-right font-semibold tabular-nums text-heading">{formatCurrency(c.total)}</span>
                     </li>
                   ))}
                 </ul>
@@ -165,16 +165,16 @@ export default function ExpenseReports() {
                         <CartesianGrid horizontal={false} stroke={CHART.grid} />
                         <XAxis type="number" {...axisProps} tickFormatter={formatCompactCurrency} />
                         <YAxis type="category" dataKey="name" {...axisProps} width={120} />
-                        <Tooltip cursor={{ fill: 'rgba(23,42,70,0.05)' }} content={<ChartTooltip />} />
+                        <Tooltip cursor={{ fill: CHART.cursor }} content={<ChartTooltip />} />
                         <Legend
                           iconType="square"
                           iconSize={10}
                           wrapperStyle={{ fontSize: 12 }}
                           formatter={(value) => <span style={{ color: CHART.axis }}>{value}</span>}
                         />
-                        <Bar dataKey="fuel" name="Fuel" stackId="v" fill={CATEGORY_COLORS.Fuel} stroke="#fff" strokeWidth={2} />
-                        <Bar dataKey="maintenance" name="Maintenance & repairs" stackId="v" fill={CATEGORY_COLORS.Maintenance} stroke="#fff" strokeWidth={2} />
-                        <Bar dataKey="other" name="Other costs" stackId="v" fill={CATEGORY_COLORS.Other} stroke="#fff" strokeWidth={2} radius={[0, 4, 4, 0]} />
+                        <Bar dataKey="fuel" name="Fuel" stackId="v" fill={CATEGORY_COLORS.Fuel} stroke={CHART.gap} strokeWidth={2} />
+                        <Bar dataKey="maintenance" name="Maintenance & repairs" stackId="v" fill={CATEGORY_COLORS.Maintenance} stroke={CHART.gap} strokeWidth={2} />
+                        <Bar dataKey="other" name="Other costs" stackId="v" fill={CATEGORY_COLORS.Other} stroke={CHART.gap} strokeWidth={2} radius={[0, 4, 4, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -192,7 +192,7 @@ export default function ExpenseReports() {
                       <CartesianGrid vertical={false} stroke={CHART.grid} />
                       <XAxis dataKey="year" {...axisProps} />
                       <YAxis {...axisProps} width={64} tickFormatter={formatCompactCurrency} />
-                      <Tooltip cursor={{ fill: 'rgba(23,42,70,0.05)' }} content={<ChartTooltip />} />
+                      <Tooltip cursor={{ fill: CHART.cursor }} content={<ChartTooltip />} />
                       <Bar dataKey="total" name="Total" fill={CHART.navy} radius={[4, 4, 0, 0]} maxBarSize={48} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -209,12 +209,12 @@ export default function ExpenseReports() {
                     <PieIcon className="h-4 w-4" style={{ color: CATEGORY_COLORS[e.category] }} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-navy-900">{e.description || e.category}</p>
+                    <p className="truncate font-medium text-heading">{e.description || e.category}</p>
                     <p className="text-xs text-muted">
                       {e.category} · {vehicleName(e.vehicle)} · {formatDate(e.date)}
                     </p>
                   </div>
-                  <span className="font-semibold tabular-nums text-navy-900">{formatCurrency(e.amount)}</span>
+                  <span className="font-semibold tabular-nums text-heading">{formatCurrency(e.amount)}</span>
                 </li>
               ))}
             </ul>

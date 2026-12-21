@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useBranding } from '../../context/BrandingContext';
 
 export function LogoMark({ className = 'h-9 w-9' }) {
   return (
@@ -14,12 +16,22 @@ export function LogoMark({ className = 'h-9 w-9' }) {
   );
 }
 
+/** The uploaded logo when an admin has set one, otherwise the built-in mark. */
+export function BrandMark({ className = 'h-9 w-9' }) {
+  const { logoUrl } = useBranding();
+  const [failedUrl, setFailedUrl] = useState('');
+  if (logoUrl && failedUrl !== logoUrl) {
+    return <img src={logoUrl} alt="" className={`${className} rounded-lg object-contain`} onError={() => setFailedUrl(logoUrl)} />;
+  }
+  return <LogoMark className={className} />;
+}
+
 export default function Logo({ to = '/', light = false, compact = false }) {
   return (
     <Link to={to} className="flex items-center gap-2.5" aria-label="AutoCare Hub home">
-      <LogoMark />
+      <BrandMark />
       {!compact && (
-        <span className={`text-lg font-extrabold tracking-tight ${light ? 'text-white' : 'text-navy-900'}`}>
+        <span className={`text-lg font-extrabold tracking-tight ${light ? 'text-white' : 'text-heading'}`}>
           AutoCare<span className="text-brand-500"> Hub</span>
         </span>
       )}

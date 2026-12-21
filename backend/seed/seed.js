@@ -43,10 +43,10 @@ function generatePassword() {
 }
 
 const USERS = [
-  { name: 'Ali Raza', email: 'ali.raza@example.com', city: 'Islamabad', phone: '+92 300 0001001', joined: 170 },
-  { name: 'Sana Malik', email: 'sana.malik@example.com', city: 'Rawalpindi', phone: '+92 300 0001002', joined: 120 },
-  { name: 'Usman Khan', email: 'usman.khan@example.com', city: 'Lahore', phone: '+92 300 0001003', joined: 75 },
-  { name: 'Bilal Ahmed', email: 'bilal.ahmed@example.com', city: 'Islamabad', phone: '+92 300 0001004', joined: 30, inactive: true },
+  { name: 'Ali Raza', email: 'ali.raza@example.com', city: 'Islamabad', phone: '+923000001001', joined: 170 },
+  { name: 'Sana Malik', email: 'sana.malik@example.com', city: 'Rawalpindi', phone: '+923000001002', joined: 120 },
+  { name: 'Usman Khan', email: 'usman.khan@example.com', city: 'Lahore', phone: '+923000001003', joined: 75 },
+  { name: 'Bilal Ahmed', email: 'bilal.ahmed@example.com', city: 'Islamabad', phone: '+923000001004', joined: 30, inactive: true },
 ];
 
 // [daysAgo, serviceType, mileage, labor, parts, workshop, parts replaced, description, next {days, km}]

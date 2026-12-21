@@ -5,6 +5,10 @@ const { protect, authorize } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { ROLES } = require('../utils/constants');
 const v = require('./validators');
+const branding = require('../controllers/brandingController');
+const email = require('../controllers/emailController');
+const { imageUpload } = require('../middleware/upload');
+const { uploadLimiter, emailTestLimiter, adminJobLimiter } = require('../middleware/rateLimiter');
 
 router.use(protect, authorize(ROLES.ADMIN));
 
@@ -34,5 +38,16 @@ router.delete(
   validate,
   providers.deleteReview
 );
+
+// Branding & appearance (logo and landing-page hero image)
+router
+  .route('/branding/:asset')
+  .put(uploadLimiter, imageUpload, branding.uploadAsset)
+  .delete(branding.resetAsset);
+
+// Email reminders
+router.get('/email/status', email.status);
+router.post('/email/test', emailTestLimiter, email.sendTest);
+router.post('/email/run', adminJobLimiter, email.runNow);
 
 module.exports = router;

@@ -9,6 +9,7 @@ const {
   REMINDER_STATUSES,
   ROLES,
 } = require('../utils/constants');
+const { normalizePhone } = require('../utils/phone');
 
 const currentYear = new Date().getFullYear();
 const optional = { values: 'falsy' };
@@ -29,6 +30,17 @@ const url = (field, label) =>
     .trim()
     .isURL({ protocols: ['http', 'https'], require_protocol: true })
     .withMessage(`${label} must be a valid http(s) URL.`);
+
+// Optional phone number, normalised to E.164 (+923001234567). Pakistan is assumed when no "+" is given.
+const phone = (field) =>
+  body(field)
+    .optional({ values: 'falsy' })
+    .isString()
+    .bail()
+    .custom((value) => normalizePhone(value) !== null)
+    .withMessage('Enter a valid phone number for the selected country, e.g. +92 300 1234567.')
+    .bail()
+    .customSanitizer((value) => normalizePhone(value));
 
 const password = (field) =>
   body(field)
@@ -51,7 +63,7 @@ const auth = {
     body('name').isString().trim().isLength({ min: 2, max: 60 }).withMessage('Name must be 2-60 characters.'),
     body('email').isString().trim().isEmail().withMessage('Please enter a valid email address.'),
     password('password'),
-    text('phone', 20, 'Phone'),
+    phone('phone'),
     text('city', 60, 'City'),
   ],
   login: [
@@ -64,9 +76,26 @@ const profile = {
   update: [
     body('name').optional().isString().trim().isLength({ min: 2, max: 60 }).withMessage('Name must be 2-60 characters.'),
     body('email').optional().isString().trim().isEmail().withMessage('Please enter a valid email address.'),
-    text('phone', 20, 'Phone'),
+    phone('phone'),
     text('city', 60, 'City'),
     url('avatarUrl', 'Profile picture'),
+  ],
+  notifications: [
+    body('emailReminders').optional().isBoolean().withMessage('emailReminders must be true or false.').toBoolean(),
+    body('daysBefore').optional().isInt({ min: 0, max: 30 }).withMessage('Days before must be between 0 and 30.').toInt(),
+    body('timezone')
+      .optional()
+      .isString()
+      .trim()
+      .custom((tz) => {
+        try {
+          new Intl.DateTimeFormat('en-US', { timeZone: tz });
+          return true;
+        } catch {
+          return false;
+        }
+      })
+      .withMessage('Select a valid timezone.'),
   ],
   password: [body('currentPassword').isString().notEmpty().withMessage('Current password is required.'), password('newPassword')],
 };
@@ -135,6 +164,7 @@ const reminderFields = (isUpdate) => {
     text('description', 500, 'Description'),
     date('dueDate', 'Due date'),
     mileage('dueMileage', 'Due mileage'),
+    body('emailEnabled').optional().isBoolean().withMessage('emailEnabled must be true or false.').toBoolean(),
   ];
 };
 
@@ -188,6 +218,7 @@ module.exports = {
     ],
   },
   admin: {
+    emailTest: [body('reminderPreview').optional().isBoolean().toBoolean()],
     status: [body('isActive').isBoolean().withMessage('isActive must be true or false.').toBoolean()],
     role: [body('role').isIn(Object.values(ROLES)).withMessage('Invalid role.')],
   },

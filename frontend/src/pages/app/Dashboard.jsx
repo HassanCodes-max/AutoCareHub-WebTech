@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { AlertOctagon, Bell, Bot, Car, ChevronRight, Clock, MapPin, Plus, Receipt, Wrench } from 'lucide-react';
+import { AlertOctagon, Bell, Bot, Car, ChevronRight, Clock, MapPin, Plus, Receipt, Sparkles, Wrench } from 'lucide-react';
 import { toast } from 'react-toastify';
 import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
@@ -65,19 +65,33 @@ export default function Dashboard() {
 
   return (
     <>
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {greeting}, {user?.name?.split(' ')[0]}
-          </h1>
-          <p className="mt-1 text-sm text-muted">Here is the latest on your vehicles and upcoming maintenance.</p>
+      <section className="card relative mb-6 overflow-hidden p-5 sm:p-6" aria-labelledby="welcome-heading">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand-500/10 blur-2xl" aria-hidden="true" />
+        <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="min-w-0">
+            <h1 id="welcome-heading" className="text-2xl font-bold tracking-tight">
+              {greeting}, {user?.name?.split(' ')[0]}
+            </h1>
+            <p className="mt-1 text-sm text-muted">Here is the latest on your vehicles and upcoming maintenance.</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Link
+              to="/assistant"
+              className="group inline-flex h-10 items-center gap-2 rounded-full border border-brand-200 bg-brand-50 pl-1.5 pr-4 text-sm font-semibold text-brand-700 transition-colors hover:border-brand-500 hover:bg-brand-100"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500 text-navy-950" aria-hidden="true">
+                <Sparkles className="h-3.5 w-3.5" />
+              </span>
+              Ask AI Assistant
+            </Link>
+            {!noVehicles && (
+              <Button to="/maintenance/new" icon={Plus} variant="secondary">
+                Log service
+              </Button>
+            )}
+          </div>
         </div>
-        <div className="flex gap-2">
-          <Button to="/maintenance/new" icon={Plus} disabled={noVehicles}>
-            Log service
-          </Button>
-        </div>
-      </div>
+      </section>
 
       {rc && (rc.overdue > 0 || rc.due_soon > 0) && (
         <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-danger-100 bg-danger-50/70 p-4 sm:flex-row sm:items-center">
@@ -156,9 +170,9 @@ export default function Dashboard() {
                   <Link
                     key={to}
                     to={to}
-                    className="flex flex-col items-start gap-3 rounded-xl border border-line p-4 text-sm font-medium text-navy-900 transition-colors hover:border-brand-200 hover:bg-brand-50/50"
+                    className="flex flex-col items-start gap-3 rounded-xl border border-line p-4 text-sm font-medium text-heading transition-colors hover:border-brand-200 hover:bg-brand-50/50"
                   >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-900 text-brand-500">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-900 text-brand-500 dark:bg-navy-100">
                       <Icon className="h-4 w-4" />
                     </span>
                     {label}
@@ -180,7 +194,7 @@ export default function Dashboard() {
                       <CartesianGrid vertical={false} stroke={CHART.grid} />
                       <XAxis dataKey="label" tick={{ fill: CHART.axis, fontSize: 12 }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fill: CHART.axis, fontSize: 12 }} axisLine={false} tickLine={false} width={64} tickFormatter={formatCompactCurrency} />
-                      <Tooltip cursor={{ fill: 'rgba(23,42,70,0.05)' }} content={<ChartTooltip />} />
+                      <Tooltip cursor={{ fill: CHART.cursor }} content={<ChartTooltip />} />
                       <Bar dataKey="total" name="Expenses" fill={CHART.primary} radius={[4, 4, 0, 0]} maxBarSize={44} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -205,7 +219,7 @@ export default function Dashboard() {
                           <Icon className="h-4 w-4" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium text-navy-900">{r.serviceType}</p>
+                          <p className="truncate text-sm font-medium text-heading">{r.serviceType}</p>
                           <p className="truncate text-xs text-muted">{vehicleName(r.vehicle)}</p>
                         </div>
                         <div className="shrink-0 text-right">
@@ -237,12 +251,12 @@ export default function Dashboard() {
                       <VehicleImage vehicle={v} className="h-16" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold text-navy-900">{vehicleName(v)}</p>
+                      <p className="truncate font-semibold text-heading">{vehicleName(v)}</p>
                       <p className="text-xs text-muted">
                         {formatKm(v.currentMileage)} · {v.recordCount} services
                       </p>
                       <p className="mt-1 text-xs">
-                        <span className="font-semibold text-navy-900">{formatCurrency(v.totalExpenses)}</span>
+                        <span className="font-semibold text-heading">{formatCurrency(v.totalExpenses)}</span>
                         <span className="text-muted"> spent</span>
                         {v.pendingReminders > 0 && <span className="text-muted"> · {v.pendingReminders} reminders</span>}
                       </p>

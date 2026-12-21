@@ -27,6 +27,35 @@ api.interceptors.response.use(
   }
 );
 
+/**
+ * Uploaded files are served by the API as /api/files/<key>. When the API lives on another
+ * origin (VITE_API_URL is absolute), those paths must point at that origin.
+ */
+export function mediaUrl(url) {
+  if (!url) return '';
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
+  const base = import.meta.env.VITE_API_URL || '';
+  if (/^https?:/i.test(base) && url.startsWith('/api/')) return `${base.replace(/\/api\/?$/, '')}${url}`;
+  return url;
+}
+
+/** Sends one image as multipart/form-data with optional progress reporting (0-100). */
+function upload(method, url, file, onProgress) {
+  const form = new FormData();
+  form.append('image', file);
+  return unwrap(
+    api.request({
+      method,
+      url,
+      data: form,
+      timeout: 120000,
+      onUploadProgress: (e) => {
+        if (onProgress && e.total) onProgress(Math.round((e.loaded / e.total) * 100));
+      },
+    })
+  );
+}
+
 export function getErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
   if (error?.response?.data?.message) return error.response.data.message;
   if (error?.code === 'ECONNABORTED') return 'The request timed out. Please try again.';
@@ -56,6 +85,9 @@ export const profileApi = {
   get: () => unwrap(api.get('/profile')),
   update: (data) => unwrap(api.put('/profile', data)),
   changePassword: (data) => unwrap(api.put('/profile/password', data)),
+  uploadAvatar: (file, onProgress) => upload('put', '/profile/avatar', file, onProgress),
+  removeAvatar: () => unwrap(api.delete('/profile/avatar')),
+  updateNotifications: (data) => unwrap(api.put('/profile/notifications', data)),
 };
 
 export const vehicleApi = {
@@ -64,6 +96,8 @@ export const vehicleApi = {
   create: (data) => unwrap(api.post('/vehicles', data)),
   update: (id, data) => unwrap(api.put(`/vehicles/${id}`, data)),
   remove: (id) => unwrap(api.delete(`/vehicles/${id}`)),
+  uploadImage: (id, file, onProgress) => upload('put', `/vehicles/${id}/image`, file, onProgress),
+  removeImage: (id) => unwrap(api.delete(`/vehicles/${id}/image`)),
 };
 
 export const maintenanceApi = {
@@ -123,6 +157,15 @@ export const adminApi = {
   updateProvider: (id, data) => unwrap(api.put(`/admin/providers/${id}`, data)),
   deleteProvider: (id) => unwrap(api.delete(`/admin/providers/${id}`)),
   deleteReview: (id, reviewId) => unwrap(api.delete(`/admin/providers/${id}/reviews/${reviewId}`)),
+  uploadBranding: (asset, file, onProgress) => upload('put', `/admin/branding/${asset}`, file, onProgress),
+  resetBranding: (asset) => unwrap(api.delete(`/admin/branding/${asset}`)),
+  emailStatus: () => unwrap(api.get('/admin/email/status')),
+  sendTestEmail: () => unwrap(api.post('/admin/email/test')),
+  runReminderEmails: () => unwrap(api.post('/admin/email/run')),
+};
+
+export const brandingApi = {
+  get: () => unwrap(api.get('/branding')),
 };
 
 export default api;

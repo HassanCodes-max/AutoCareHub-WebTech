@@ -28,8 +28,13 @@ ActivityLog (N) >──o User (0..1)
 | email | String | required, unique, lowercase |
 | password | String | bcrypt hash, `select: false` |
 | role | String | `owner` (default) or `admin` |
-| phone, city | String | optional |
-| avatarUrl | String | optional http(s) URL |
+| phone | String | optional, E.164 (e.g. `+923001234567`) |
+| city | String | optional |
+| avatarUrl | String | `/api/files/<key>` for an uploaded photo, or an older http(s) URL |
+| avatarFile | String | GridFS key of the uploaded photo, `select: false` |
+| notifications.emailReminders | Boolean | default `true` |
+| notifications.daysBefore | Number | 0-30, default 3 (advance email) |
+| notifications.timezone | String | IANA name, default `Asia/Karachi` |
 | isActive | Boolean | `false` blocks login and API access |
 | tokenVersion | Number | incremented to revoke all tokens, `select: false` |
 | lastLoginAt | Date | |
@@ -48,7 +53,8 @@ Indexes: `email` (unique), `{ role, isActive }`, `{ createdAt: -1 }`
 | fuelType | enum | Petrol, Diesel, Hybrid, Electric, CNG, LPG |
 | transmission | enum | Manual, Automatic, CVT, Semi-Automatic |
 | currentMileage | Number | km, ≥ 0, advanced automatically by newer service records |
-| color, imageUrl, notes | String | optional |
+| color, imageUrl, notes | String | optional (`imageUrl` is `/api/files/<key>` when uploaded) |
+| imageFile | String | GridFS key of the uploaded photo |
 | purchaseDate | Date | optional |
 
 Indexes: `{ owner, registrationNumber }` **unique** (the same plate cannot be added twice by one user), `{ vehicleType }`
@@ -151,3 +157,24 @@ Index: `{ owner, updatedAt: -1 }`
 | ip | String | |
 
 Indexes: `{ createdAt: -1 }`, `{ action, createdAt: -1 }`, `{ user, createdAt: -1 }`
+
+## reminders – email delivery fields (added)
+
+| Field | Type | Notes |
+|---|---|---|
+| emailEnabled | Boolean | default `true`; per-reminder opt-out |
+| email.sentKeys | [String] | occurrence keys already emailed, e.g. `due:2026-12-30`, `km-due:90000` (duplicate prevention) |
+| email.lastStatus | String | `none`, `sent`, `failed`, `skipped` |
+| email.lastSentAt / lastAttemptAt | Date | |
+| email.lastError / lastMessageId | String | provider error or message id |
+| email.failures | Number | retry counter (max 5) |
+| email.lockUntil | Date | claim lock / retry back-off |
+
+## settings (added)
+
+One document per `key` (currently `branding`): `logoUrl`, `logoFile`, `heroImageUrl`, `heroImageFile`, `updatedBy` (User), timestamps.
+
+## images.files / images.chunks (GridFS, added)
+
+Uploaded images. `filename` is a random 32-hex key; `metadata` holds `contentType`, `kind` (`avatar`, `vehicle`, `logo`, `hero`) and `owner`.
+

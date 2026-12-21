@@ -28,9 +28,19 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
     role: { type: String, enum: Object.values(ROLES), default: ROLES.OWNER },
+    // Stored in international E.164 format, e.g. +923001234567 (older accounts may hold free text).
     phone: { type: String, trim: true, maxlength: 20, default: '' },
     city: { type: String, trim: true, maxlength: 60, default: '' },
     avatarUrl: { type: String, trim: true, maxlength: 500, default: '' },
+    // Storage key of an uploaded profile photo (empty when the photo is an external URL or none).
+    avatarFile: { type: String, default: '', select: false },
+    notifications: {
+      emailReminders: { type: Boolean, default: true },
+      // How many days before a dated reminder the advance email is sent (0 = only on the due date).
+      daysBefore: { type: Number, min: 0, max: 30, default: 3 },
+      // IANA timezone used to decide which calendar day it is for this user.
+      timezone: { type: String, trim: true, maxlength: 60, default: 'Asia/Karachi' },
+    },
     isActive: { type: Boolean, default: true },
     tokenVersion: { type: Number, default: 0, select: false },
     lastLoginAt: { type: Date },
@@ -54,6 +64,7 @@ userSchema.set('toJSON', {
   transform(doc, ret) {
     delete ret.password;
     delete ret.tokenVersion;
+    delete ret.avatarFile;
     delete ret.__v;
     return ret;
   },

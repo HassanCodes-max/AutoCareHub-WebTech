@@ -1,5 +1,11 @@
 /** @type {import('tailwindcss').Config} */
+// Theme-aware colours read CSS variables (see src/index.css), so one class such as `bg-surface`
+// or `text-heading` is correct in both light and dark mode. Variables hold "R G B" channels so
+// Tailwind opacity modifiers (e.g. bg-surface/85) keep working.
+const v = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
@@ -10,24 +16,27 @@ export default {
           800: '#172A46',
           700: '#22385C',
           600: '#2E4772',
-          100: '#E7ECF4',
-          50: '#F3F6FA',
+          100: v('navy-100'),
+          50: v('navy-50'),
         },
         brand: {
-          50: '#F0FDF4',
-          100: '#DCFCE7',
-          200: '#BBF7D0',
+          50: v('brand-50'),
+          100: v('brand-100'),
+          200: v('brand-200'),
           500: '#22C55E',
-          600: '#16A34A',
-          700: '#15803D',
+          600: v('brand-600'),
+          700: v('brand-700'),
+          hover: '#16A34A',
         },
-        ink: '#172033',
-        muted: '#64748B',
-        line: '#E2E8F0',
-        page: '#F8FAFC',
-        warning: { 50: '#FFFBEB', 100: '#FEF3C7', 500: '#F59E0B', 700: '#B45309' },
-        danger: { 50: '#FEF2F2', 100: '#FEE2E2', 500: '#EF4444', 600: '#DC2626', 700: '#B91C1C' },
-        info: { 50: '#EFF6FF', 100: '#DBEAFE', 500: '#3B82F6', 700: '#1D4ED8' },
+        ink: v('ink'),
+        heading: v('heading'),
+        muted: v('muted'),
+        line: v('line'),
+        page: v('page'),
+        surface: v('surface'),
+        warning: { 50: v('warning-50'), 100: v('warning-100'), 500: '#F59E0B', 700: v('warning-700') },
+        danger: { 50: v('danger-50'), 100: v('danger-100'), 500: '#EF4444', 600: v('danger-600'), 700: v('danger-700'), hover: '#DC2626' },
+        info: { 50: v('info-50'), 100: v('info-100'), 500: '#3B82F6', 700: v('info-700') },
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],

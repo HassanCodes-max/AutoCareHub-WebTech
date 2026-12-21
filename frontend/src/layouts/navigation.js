@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   MapPin,
   Receipt,
+  Settings,
   ShieldCheck,
   Store,
   User,
@@ -54,6 +55,7 @@ export const adminNav = [
       { to: '/admin/vehicles', label: 'Platform Overview', icon: CarFront },
       { to: '/admin/providers', label: 'Service Providers', icon: Store },
       { to: '/admin/activity', label: 'Platform Activity', icon: Activity },
+      { to: '/admin/settings', label: 'Settings', icon: Settings },
     ],
   },
 ];

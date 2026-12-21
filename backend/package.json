@@ -10,7 +10,8 @@
     "dev:memory": "node scripts/dev-memory.js",
     "seed": "node seed/seed.js",
     "create-admin": "node seed/createAdmin.js",
-    "test:smoke": "node scripts/smoke-test.js"
+    "test:smoke": "node scripts/smoke-test.js",
+    "test:features": "node scripts/feature-test.js"
   },
   "engines": {
     "node": ">=18.18"
@@ -24,8 +25,11 @@
     "express-validator": "^7.2.1",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
+    "libphonenumber-js": "^1.13.19",
     "mongoose": "^8.9.5",
-    "morgan": "^1.10.0"
+    "morgan": "^1.10.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.10"
   },
   "devDependencies": {
     "mongodb-memory-server": "^10.1.3",

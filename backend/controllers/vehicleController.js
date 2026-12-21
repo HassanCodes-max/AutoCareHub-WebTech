@@ -8,6 +8,7 @@ const { pick } = require('../utils/helpers');
 const { findOwnedVehicle } = require('../utils/ownership');
 const { decorateReminder, sortByUrgency } = require('../utils/reminderStatus');
 const { logActivity } = require('../utils/activity');
+const { saveImage, deleteImageQuietly } = require('../services/storage/imageStore');
 
 const EDITABLE_FIELDS = [
   'make',
@@ -115,8 +116,16 @@ exports.createVehicle = asyncHandler(async (req, res) => {
 // PUT /api/vehicles/:id
 exports.updateVehicle = asyncHandler(async (req, res) => {
   const vehicle = await findOwnedVehicle(req.user._id, req.params.id);
-  Object.assign(vehicle, pick(req.body, EDITABLE_FIELDS));
+  const updates = pick(req.body, EDITABLE_FIELDS);
+  // Replacing an uploaded photo with a link (or clearing it) releases the stored file.
+  let releasedFile = '';
+  if (updates.imageUrl !== undefined && updates.imageUrl !== vehicle.imageUrl && vehicle.imageFile) {
+    releasedFile = vehicle.imageFile;
+    vehicle.imageFile = '';
+  }
+  Object.assign(vehicle, updates);
   await vehicle.save();
+  if (releasedFile) deleteImageQuietly(releasedFile);
   logActivity(req, 'vehicle.update', { entity: 'Vehicle', entityId: vehicle._id, details: vehicle.registrationNumber });
   res.json({ success: true, data: vehicle });
 });
@@ -133,7 +142,34 @@ exports.deleteVehicle = asyncHandler(async (req, res) => {
     AIConversation.updateMany(filter, { $set: { vehicle: null } }),
   ]);
   await vehicle.deleteOne();
+  if (vehicle.imageFile) deleteImageQuietly(vehicle.imageFile);
 
   logActivity(req, 'vehicle.delete', { entity: 'Vehicle', entityId: vehicle._id, details: vehicle.registrationNumber });
   res.json({ success: true, message: 'Vehicle and its related records were deleted.' });
+});
+
+// PUT /api/vehicles/:id/image  (multipart "image") - upload or replace the vehicle photo.
+exports.uploadImage = asyncHandler(async (req, res) => {
+  // Ownership is checked before anything is stored.
+  const vehicle = await findOwnedVehicle(req.user._id, req.params.id);
+  const saved = await saveImage(req.file.buffer, { contentType: req.file.detectedType, kind: 'vehicle', owner: req.user._id });
+  const previousFile = vehicle.imageFile;
+  vehicle.imageUrl = saved.url;
+  vehicle.imageFile = saved.key;
+  await vehicle.save();
+  if (previousFile) deleteImageQuietly(previousFile);
+  logActivity(req, 'vehicle.image_update', { entity: 'Vehicle', entityId: vehicle._id, details: vehicle.registrationNumber });
+  res.json({ success: true, message: 'Vehicle photo updated.', data: vehicle });
+});
+
+// DELETE /api/vehicles/:id/image - remove the photo; the app shows a default illustration.
+exports.removeImage = asyncHandler(async (req, res) => {
+  const vehicle = await findOwnedVehicle(req.user._id, req.params.id);
+  const previousFile = vehicle.imageFile;
+  vehicle.imageUrl = '';
+  vehicle.imageFile = '';
+  await vehicle.save();
+  if (previousFile) deleteImageQuietly(previousFile);
+  logActivity(req, 'vehicle.image_remove', { entity: 'Vehicle', entityId: vehicle._id, details: vehicle.registrationNumber });
+  res.json({ success: true, message: 'Vehicle photo removed.', data: vehicle });
 });

@@ -55,7 +55,7 @@ export default function About() {
             {stack.map(({ icon: Icon, title, text }) => (
               <div key={title} className="card p-5">
                 <Icon className="h-6 w-6 text-brand-600" />
-                <p className="mt-3 font-semibold text-navy-900">{title}</p>
+                <p className="mt-3 font-semibold text-heading">{title}</p>
                 <p className="mt-1 text-sm text-muted">{text}</p>
               </div>
             ))}
@@ -77,7 +77,7 @@ export default function About() {
                       .replace('.', '')}
                   </span>
                   <div>
-                    <p className="font-semibold text-navy-900">{m.name}</p>
+                    <p className="font-semibold text-heading">{m.name}</p>
                     <p className="text-xs text-muted">
                       {m.id} · {m.role}
                     </p>

@@ -32,6 +32,7 @@ const AdminUserDetails = lazy(() => import('./pages/admin/AdminUserDetails'));
 const AdminVehicles = lazy(() => import('./pages/admin/AdminVehicles'));
 const AdminProviders = lazy(() => import('./pages/admin/AdminProviders'));
 const AdminActivity = lazy(() => import('./pages/admin/AdminActivity'));
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 
 export default function App() {
   return (
@@ -74,6 +75,7 @@ export default function App() {
             <Route path="/admin/vehicles" element={<AdminVehicles />} />
             <Route path="/admin/providers" element={<AdminProviders />} />
             <Route path="/admin/activity" element={<AdminActivity />} />
+            <Route path="/admin/settings" element={<AdminSettings />} />
           </Route>
         </Route>
 

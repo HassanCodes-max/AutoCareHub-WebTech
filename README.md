@@ -27,9 +27,10 @@ AutoCare Hub is a full-stack MERN (MongoDB, Express, React, Node.js) web applica
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React 18, Vite 6, Tailwind CSS 3, React Router 6, Axios, Recharts, Lucide React, React Toastify |
-| Backend | Node.js (18.18+), Express 4, JWT (jsonwebtoken), bcrypt hashing (bcryptjs), express-validator, helmet, CORS, express-rate-limit |
-| Database | MongoDB (local or Atlas) with Mongoose 8 |
+| Frontend | React 18, Vite 6, Tailwind CSS 3 (class-based dark mode with CSS-variable tokens), React Router 6, Axios, Recharts, Lucide React, React Toastify, libphonenumber-js |
+| Backend | Node.js (18.18+), Express 4, JWT (jsonwebtoken), bcrypt hashing (bcryptjs), express-validator, helmet, CORS, express-rate-limit, multer, nodemailer, libphonenumber-js |
+| Database | MongoDB (local or Atlas) with Mongoose 8; uploaded images in GridFS |
+| Email | Nodemailer (SMTP), Brevo or Resend HTTPS APIs – server-side scheduler + external cron trigger |
 | AI | Google Gemini REST API (default) or OpenAI – called only from the backend |
 | Tools | VS Code, Git & GitHub, Postman, npm |
 
@@ -37,18 +38,22 @@ AutoCare Hub is a full-stack MERN (MongoDB, Express, React, Node.js) web applica
 
 ## Main features
 
-- **Authentication & profiles** – registration, login, secure logout (server-side token revocation), JWT, bcrypt, profile editing, password change, profile picture URL, owner/admin roles, protected routes.
-- **Vehicle management** – multiple vehicles per user, card view with stats, details page, edit, delete with confirmation.
+- **Authentication & profiles** – registration, login, secure logout (server-side token revocation), JWT, bcrypt, profile editing, password change, **profile photo upload from the device**, phone numbers with a country selector (Pakistan +92 default, stored as E.164), owner/admin roles, protected routes.
+- **Vehicle management** – multiple vehicles per user, **vehicle photo upload**, card view with stats, details page, edit, delete with confirmation.
 - **Maintenance records** – 8 service categories, parts, labour/parts cost, workshop, next service date/mileage, table and timeline views, filters and search.
 - **Expense tracking & reports** – 7 categories, filters by vehicle/category/date, monthly & yearly summaries, category donut chart, vehicle comparison chart – all from MongoDB data.
-- **Reminders & dashboard** – date and/or mileage reminders with *Upcoming / Due Soon / Overdue / Completed* status calculated from real data; dashboard with overview cards, schedule, charts and quick actions.
+- **Reminders & dashboard** – date and/or mileage reminders with *Upcoming / Due Soon / Overdue / Completed* status calculated from real data, snooze, and **email reminders sent by the server even when the website is closed**; dashboard with overview cards, schedule, charts, quick actions and an *Ask AI Assistant* shortcut.
 - **Service provider directory** – search, category/city filters, details, contact links, opening hours, OpenStreetMap location links, user ratings & reviews.
 - **AI Vehicle Care Assistant** – context-aware answers built from the selected vehicle's details, service history, reminders and expenses; suggested questions, conversation history, disclaimers, graceful handling of missing keys and provider errors.
-- **Admin panel** – separate layout; platform statistics and charts, user search/details/deactivation/role change, platform vehicle overview, provider management, activity log.
+- **Admin panel** – separate layout; platform statistics and charts, user search/details/deactivation/role change, platform vehicle overview, provider management, activity log, **Settings** (website logo and home page image; email reminder status, test email, run check).
+- **Light & dark theme** – toggle on every screen, remembered per browser, follows the device setting on first visit; every page, chart and dialog adapts.
+- **Usability** – history-aware Back buttons with an unsaved-changes guard, professional form labels and placeholders, show/hide password, inline validation with focus on the first error.
 
 **Integration rules:** a maintenance record automatically (1) creates exactly one linked expense, so its cost is never counted twice, (2) creates a follow-up reminder from its "next service" fields, (3) completes earlier pending reminders of the same service, and (4) moves the vehicle's odometer forward.
 
-> Email/SMS notifications are **not** implemented. Reminders are shown inside the app (dashboard banner, reminder page and vehicle cards).
+> **Email reminders** need an email provider (Brevo, Gmail SMTP or Resend) to be configured. Until then the admin Settings page shows "Email is not configured" and nothing is sent. See [EMAIL_REMINDER_SETUP_GUIDE.md](EMAIL_REMINDER_SETUP_GUIDE.md). SMS and push notifications are not implemented.
+
+**More guides:** [FEATURES_AND_CHANGES.md](FEATURES_AND_CHANGES.md) · [EMAIL_REMINDER_SETUP_GUIDE.md](EMAIL_REMINDER_SETUP_GUIDE.md) · [IMAGE_UPLOAD_AND_BRANDING_GUIDE.md](IMAGE_UPLOAD_AND_BRANDING_GUIDE.md) · [THEME_AND_NAVIGATION_GUIDE.md](THEME_AND_NAVIGATION_GUIDE.md)
 
 ---
 
@@ -143,7 +148,7 @@ notepad backend\.env
 | `PORT` | no | API port, default `5000` |
 | `CLIENT_URL` | no | allowed frontend origin(s) for CORS, default `http://localhost:5173` |
 | `AI_PROVIDER` | no | `gemini` (default) or `openai` |
-| `GEMINI_API_KEY` / `GEMINI_MODEL` | for AI | Gemini key and model (default `gemini-2.5-flash`) |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | for AI | Gemini key and model (default `gemini-3.8-flash`) |
 | `OPENAI_API_KEY` / `OPENAI_MODEL` | for AI | OpenAI key and model (default `gpt-4o-mini`) |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_USER_PASSWORD` | no | passwords used by `npm run seed` |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | no | used by `npm run create-admin` |
@@ -248,6 +253,7 @@ The first run downloads MongoDB once (about 600 MB on Windows; it is cached afte
 ```powershell
 cd backend
 npm run test:smoke     # 99 end-to-end API checks against a throwaway in-memory database
+npm run test:features  # 71 checks for uploads, branding, phone numbers and reminder emails (fake local SMTP, nothing is really sent)
 cd ..\frontend
 npm run build          # production build check
 ```
@@ -277,6 +283,25 @@ npm start                         # open http://localhost:5000
 ```
 
 > Note: the root `npm run build` reinstalls `backend` without development tools (`nodemon`, `mongodb-memory-server`). Run `npm install` in `backend` again afterwards to use `npm run dev` / `dev:memory` / `test:smoke`.
+
+---
+
+## Testing the enhancement features (manual)
+
+1. **Theme:** click the sun/moon button (top right), browse a few pages and reload. The theme stays.
+2. **Profile photo:** My Profile → *Choose from device* → *Save photo*. The photo appears in the top bar.
+3. **Vehicle photo:** edit a vehicle → *Choose from device* → *Save changes*.
+4. **Logo:** log in as admin → Admin → Settings → upload a logo. Open the login page in a private window: the new logo shows.
+5. **Phone:** register with `03001234567`. The profile shows `+92 300 1234567`, and an invalid number shows an inline error.
+6. **Back:** open a vehicle from My Vehicles → *← Back*. Edit a vehicle, change something, click *Cancel*: you are asked before discarding.
+7. **Email reminders:** configure a provider ([guide](EMAIL_REMINDER_SETUP_GUIDE.md)), then Admin → Settings → *Send test email to me*. Create a reminder due today, close the browser, and wait for the scheduler or trigger it.
+
+## Known limitations
+
+- Email reminders send nothing until an email provider is configured. On Render's free plan an external cron job is also needed, because the server sleeps when idle.
+- The theme preference is stored per browser, not per account.
+- Sidebar links do not warn about unsaved form changes; Back, Cancel, tab close and reload do.
+- SMS and push notifications are not implemented.
 
 ---
 

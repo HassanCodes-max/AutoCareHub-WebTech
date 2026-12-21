@@ -20,12 +20,12 @@ export default function MaintenanceTimeline({ records, showVehicle = false }) {
         const Icon = SERVICE_ICONS[r.serviceType] || Wrench;
         return (
           <li key={r._id} className="relative">
-            <span className="absolute -left-[37px] flex h-7 w-7 items-center justify-center rounded-full bg-white text-brand-600 ring-2 ring-brand-200">
+            <span className="absolute -left-[37px] flex h-7 w-7 items-center justify-center rounded-full bg-surface text-brand-600 ring-2 ring-brand-200">
               <Icon className="h-3.5 w-3.5" />
             </span>
             <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <Link to={`/maintenance/${r._id}/edit`} className="font-semibold text-navy-900 hover:text-brand-700">
+                <Link to={`/maintenance/${r._id}/edit`} className="font-semibold text-heading hover:text-brand-700">
                   {r.serviceType}
                 </Link>
                 <p className="text-xs text-muted">
@@ -37,14 +37,14 @@ export default function MaintenanceTimeline({ records, showVehicle = false }) {
                 {r.partsReplaced?.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {r.partsReplaced.map((p) => (
-                      <span key={p} className="rounded-md bg-navy-50 px-2 py-0.5 text-xs text-navy-700">
+                      <span key={p} className="rounded-md bg-navy-50 px-2 py-0.5 text-xs text-heading">
                         {p}
                       </span>
                     ))}
                   </div>
                 )}
               </div>
-              <p className="shrink-0 text-sm font-semibold text-navy-900 tabular-nums">{formatCurrency(r.totalCost)}</p>
+              <p className="shrink-0 text-sm font-semibold text-heading tabular-nums">{formatCurrency(r.totalCost)}</p>
             </div>
           </li>
         );

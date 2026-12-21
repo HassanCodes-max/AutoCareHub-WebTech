@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Save } from 'lucide-react';
 import Button from '../../components/ui/Button';
-import { Input, Select, Textarea } from '../../components/ui/FormField';
+import ImagePicker from '../../components/ui/ImagePicker';
+import BackButton from '../../components/navigation/BackButton';
+import { Input, Select, Textarea, focusFirstError } from '../../components/ui/FormField';
+import useUnsavedChanges from '../../hooks/useUnsavedChanges';
+import { mediaUrl } from '../../services/api';
 import { FUEL_TYPES, TRANSMISSIONS, VEHICLE_TYPES } from '../../utils/constants';
 import { toInputDate } from '../../utils/format';
-import VehicleImage from './VehicleImage';
+import { VehicleFallback } from './VehicleImage';
 
 const currentYear = new Date().getFullYear();
 
@@ -42,15 +46,24 @@ export function validateVehicle(form) {
   if (form.currentMileage === '' || Number(form.currentMileage) < 0 || !Number.isInteger(Number(form.currentMileage))) {
     e.currentMileage = 'Enter the current odometer reading in km.';
   }
-  if (form.imageUrl && !/^https?:\/\/\S+$/i.test(form.imageUrl)) e.imageUrl = 'Image URL must start with http:// or https://';
   if (form.purchaseDate && Number(form.purchaseDate.slice(0, 4)) < year) e.purchaseDate = 'Purchase date cannot be before the manufacturing year.';
   return e;
 }
 
-export default function VehicleForm({ vehicle, onSubmit, submitting, serverErrors = {}, onCancel }) {
-  const [form, setForm] = useState(() => fromVehicle(vehicle));
+/**
+ * `onSubmit(data, photo)` receives the vehicle fields and the photo change:
+ * photo = { file: File|null, remove: boolean } (the page uploads it after saving the vehicle).
+ */
+export default function VehicleForm({ vehicle, onSubmit, submitting, serverErrors = {}, cancelTo = '/vehicles' }) {
+  const formRef = useRef(null);
+  const initial = useMemo(() => fromVehicle(vehicle), [vehicle]);
+  const [form, setForm] = useState(initial);
+  const [photo, setPhoto] = useState({ file: null, remove: false });
   const [errors, setErrors] = useState({});
   const allErrors = { ...serverErrors, ...errors };
+
+  const dirty = JSON.stringify(form) !== JSON.stringify(initial) || Boolean(photo.file) || photo.remove;
+  useUnsavedChanges(dirty && !submitting);
 
   const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
 
@@ -58,20 +71,24 @@ export default function VehicleForm({ vehicle, onSubmit, submitting, serverError
     e.preventDefault();
     const next = validateVehicle(form);
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length) {
+      focusFirstError(formRef.current);
+      return;
+    }
+    const { imageUrl, ...fields } = form;
     onSubmit({
-      ...form,
+      ...fields,
       make: form.make.trim(),
       model: form.model.trim(),
       registrationNumber: form.registrationNumber.trim().toUpperCase(),
       year: Number(form.year),
       currentMileage: Number(form.currentMileage),
       purchaseDate: form.purchaseDate || null,
-    });
+    }, photo);
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="grid gap-6 lg:grid-cols-3">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="grid gap-6 lg:grid-cols-3">
       <div className="card space-y-5 p-5 sm:p-6 lg:col-span-2">
         <h2 className="text-base font-semibold">Vehicle information</h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -110,33 +127,31 @@ export default function VehicleForm({ vehicle, onSubmit, submitting, serverError
             error={allErrors.currentMileage}
             placeholder="e.g. 45000"
           />
-          <Input label="Colour" value={form.color} onChange={update('color')} error={allErrors.color} placeholder="Optional" />
+          <Input label="Colour" value={form.color} onChange={update('color')} error={allErrors.color} placeholder="e.g. White" />
           <Input label="Purchase date" type="date" value={form.purchaseDate} onChange={update('purchaseDate')} error={allErrors.purchaseDate} />
         </div>
         <Textarea label="Notes" value={form.notes} onChange={update('notes')} error={allErrors.notes} placeholder="Anything worth remembering about this vehicle" />
       </div>
 
       <div className="space-y-6">
-        <div className="card overflow-hidden">
-          <VehicleImage key={form.imageUrl} vehicle={{ ...form, imageUrl: allErrors.imageUrl ? '' : form.imageUrl }} className="h-44" />
-          <div className="p-5">
-            <Input
-              label="Image URL"
-              value={form.imageUrl}
-              onChange={update('imageUrl')}
-              error={allErrors.imageUrl}
-              placeholder="https://..."
-              hint="Optional link to a photo of the vehicle."
-            />
-          </div>
+        <div className="card p-5">
+          <ImagePicker
+            label="Vehicle photo (optional)"
+            deferred
+            currentUrl={mediaUrl(vehicle?.imageUrl)}
+            fallback={<VehicleFallback vehicleType={form.vehicleType} className="h-full" />}
+            alt={`${form.make} ${form.model}`.trim() || 'Vehicle photo'}
+            maxMb={5}
+            maxDimension={1600}
+            onChange={setPhoto}
+            removeConfirm="The default illustration will be shown instead."
+          />
         </div>
         <div className="card flex flex-col gap-2 p-5">
           <Button type="submit" loading={submitting} icon={Save} className="w-full">
             {vehicle ? 'Save changes' : 'Add vehicle'}
           </Button>
-          <Button variant="secondary" onClick={onCancel} className="w-full">
-            Cancel
-          </Button>
+          <BackButton variant="button" label="Cancel" fallback={cancelTo} className="w-full" />
         </div>
       </div>
     </form>

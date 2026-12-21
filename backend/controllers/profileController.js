@@ -7,6 +7,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const { pick } = require('../utils/helpers');
 const { generateToken } = require('../utils/token');
 const { logActivity } = require('../utils/activity');
+const { saveImage, deleteImageQuietly } = require('../services/storage/imageStore');
 
 // GET /api/profile
 exports.getProfile = asyncHandler(async (req, res) => {
@@ -32,8 +33,17 @@ exports.updateProfile = asyncHandler(async (req, res) => {
     }
   }
 
+  // Switching to an external picture URL (or clearing it) releases a previously uploaded photo.
+  let releasedFile = '';
+  if (updates.avatarUrl !== undefined && updates.avatarUrl !== req.user.avatarUrl) {
+    const current = await User.findById(req.user._id).select('+avatarFile').lean();
+    releasedFile = current?.avatarFile || '';
+    req.user.avatarFile = '';
+  }
+
   Object.assign(req.user, updates);
   await req.user.save();
+  if (releasedFile) deleteImageQuietly(releasedFile);
   logActivity(req, 'user.profile_update', { entity: 'User', entityId: req.user._id });
   res.json({ success: true, data: { user: req.user } });
 });
@@ -56,4 +66,41 @@ exports.changePassword = asyncHandler(async (req, res) => {
   logActivity(req, 'user.password_change', { entity: 'User', entityId: user._id });
 
   res.json({ success: true, message: 'Password updated successfully.', data: { token: generateToken(user) } });
+});
+
+// PUT /api/profile/avatar  (multipart "image") - upload or replace the profile photo.
+exports.uploadAvatar = asyncHandler(async (req, res) => {
+  const saved = await saveImage(req.file.buffer, { contentType: req.file.detectedType, kind: 'avatar', owner: req.user._id });
+  // The authenticated user is always the target; no user id is accepted from the client.
+  const previous = await User.findByIdAndUpdate(
+    req.user._id,
+    { $set: { avatarUrl: saved.url, avatarFile: saved.key } },
+    { new: false }
+  ).select('+avatarFile');
+  if (previous?.avatarFile) deleteImageQuietly(previous.avatarFile);
+
+  logActivity(req, 'user.avatar_update', { entity: 'User', entityId: req.user._id });
+  const user = await User.findById(req.user._id);
+  res.json({ success: true, message: 'Profile photo updated.', data: { user } });
+});
+
+// DELETE /api/profile/avatar - remove the photo; the app falls back to initials.
+exports.removeAvatar = asyncHandler(async (req, res) => {
+  const previous = await User.findByIdAndUpdate(req.user._id, { $set: { avatarUrl: '', avatarFile: '' } }, { new: false }).select(
+    '+avatarFile'
+  );
+  if (previous?.avatarFile) deleteImageQuietly(previous.avatarFile);
+
+  logActivity(req, 'user.avatar_remove', { entity: 'User', entityId: req.user._id });
+  const user = await User.findById(req.user._id);
+  res.json({ success: true, message: 'Profile photo removed.', data: { user } });
+});
+
+// PUT /api/profile/notifications  body: { emailReminders?, daysBefore?, timezone? }
+exports.updateNotifications = asyncHandler(async (req, res) => {
+  const updates = pick(req.body, ['emailReminders', 'daysBefore', 'timezone']);
+  const $set = Object.fromEntries(Object.entries(updates).map(([k, v]) => [`notifications.${k}`, v]));
+  const user = await User.findByIdAndUpdate(req.user._id, { $set }, { new: true, runValidators: true });
+  logActivity(req, 'user.notifications_update', { entity: 'User', entityId: req.user._id });
+  res.json({ success: true, message: 'Notification preferences saved.', data: { user } });
 });

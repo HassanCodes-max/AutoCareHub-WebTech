@@ -25,8 +25,9 @@ app.use(
         'script-src': ["'self'"],
         'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
-        // Vehicle photos and profile pictures are user-provided https URLs.
-        'img-src': ["'self'", 'data:', 'https:'],
+        // Uploaded images are served from 'self'; older records may use https links; blob: is the
+        // local preview of a file the user just picked (created by the page itself, never remote).
+        'img-src': ["'self'", 'data:', 'blob:', 'https:'],
         'frame-src': ['https://www.openstreetmap.org'],
         'connect-src': ["'self'"],
         // The hosting platform redirects to HTTPS; forcing upgrades would break plain-HTTP LAN testing.
@@ -66,6 +67,9 @@ app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 app.use('/api/providers', require('./routes/providerRoutes'));
 app.use('/api/ai', require('./routes/aiRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
+app.use('/api/files', require('./routes/fileRoutes'));
+app.get('/api/branding', require('./controllers/brandingController').getBranding);
+app.post('/api/scheduler/reminders', require('./controllers/emailController').schedulerTrigger);
 
 // Single-service hosting: serve the built React app (frontend/dist) from the same server.
 const clientDist = path.join(__dirname, '..', 'frontend', 'dist');

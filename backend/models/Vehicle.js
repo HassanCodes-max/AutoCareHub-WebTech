@@ -27,6 +27,8 @@ const vehicleSchema = new mongoose.Schema(
     currentMileage: { type: Number, required: true, min: [0, 'Mileage cannot be negative'], default: 0 },
     color: { type: String, trim: true, maxlength: 30, default: '' },
     imageUrl: { type: String, trim: true, maxlength: 500, default: '' },
+    // Storage key of an uploaded photo (empty when imageUrl is an external link or there is no photo).
+    imageFile: { type: String, default: '' },
     purchaseDate: { type: Date },
     notes: { type: String, trim: true, maxlength: 1000, default: '' },
   },

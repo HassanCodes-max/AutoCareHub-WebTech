@@ -55,13 +55,13 @@ export default function ProviderDetails() {
 
   return (
     <>
-      <PageHeader title={p.name} backTo="/providers" backLabel="All providers" />
+      <PageHeader title={p.name} backTo="/providers" />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <div className="card p-5 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-brand-500">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-brand-500 dark:bg-navy-100">
                 <Store className="h-7 w-7" />
               </span>
               <div className="min-w-0 flex-1">
@@ -108,7 +108,7 @@ export default function ProviderDetails() {
             </h2>
 
             <form onSubmit={submitReview} className="mt-4 rounded-xl border border-line bg-navy-50/50 p-4">
-              <p className="text-sm font-medium text-navy-900">{myReview ? 'Update your review' : 'Rate this provider'}</p>
+              <p className="text-sm font-medium text-heading">{myReview ? 'Update your review' : 'Rate this provider'}</p>
               <div className="mt-2">
                 <StarInput value={rating} onChange={setRating} />
               </div>
@@ -125,7 +125,7 @@ export default function ProviderDetails() {
                 {p.reviews.map((r) => (
                   <li key={r._id} className="py-4">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm font-semibold text-navy-900">
+                      <p className="text-sm font-semibold text-heading">
                         {r.userName}
                         {r.user === user?._id && <span className="ml-2 text-xs font-normal text-muted">(you)</span>}
                       </p>
@@ -186,7 +186,7 @@ export default function ProviderDetails() {
                 {p.operatingHours.map((h) => (
                   <div key={h.days} className="flex justify-between gap-3 py-2">
                     <dt className="text-muted">{h.days}</dt>
-                    <dd className={`font-medium ${h.hours === 'Closed' ? 'text-danger-600' : 'text-navy-900'}`}>{h.hours}</dd>
+                    <dd className={`font-medium ${h.hours === 'Closed' ? 'text-danger-600' : 'text-heading'}`}>{h.hours}</dd>
                   </div>
                 ))}
               </dl>

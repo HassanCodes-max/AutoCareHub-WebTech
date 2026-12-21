@@ -5,7 +5,7 @@ const { findOwnedVehicle, findOwnedDoc } = require('../utils/ownership');
 const { decorateReminder, sortByUrgency } = require('../utils/reminderStatus');
 const { logActivity } = require('../utils/activity');
 
-const EDITABLE_FIELDS = ['vehicle', 'title', 'serviceType', 'description', 'dueDate', 'dueMileage'];
+const EDITABLE_FIELDS = ['vehicle', 'title', 'serviceType', 'description', 'dueDate', 'dueMileage', 'emailEnabled'];
 const VEHICLE_FIELDS = 'make model year registrationNumber currentMileage';
 
 function normalise(body) {
@@ -54,6 +54,11 @@ exports.updateReminder = asyncHandler(async (req, res) => {
     await findOwnedVehicle(req.user._id, data.vehicle);
   }
   Object.assign(reminder, data);
+  // Any edit gives email delivery a fresh start (earlier failures may have been caused by old data).
+  if (reminder.email && (reminder.email.failures || reminder.email.lockUntil)) {
+    reminder.email.failures = 0;
+    reminder.email.lockUntil = null;
+  }
   await reminder.save();
   logActivity(req, 'reminder.update', { entity: 'Reminder', entityId: reminder._id });
   res.json({ success: true, data: await decorated(reminder) });
