@@ -166,6 +166,8 @@ This creates 1 administrator, 4 vehicle owners (one deactivated), 6 vehicles, ~3
 
 The seed refuses to run when the database already has users. To wipe and reseed: `npm run seed -- --reset`. It never runs with `NODE_ENV=production`.
 
+To add sample photos, notes and an AI conversation to the demo accounts, run `npm run seed:enrich`. It only fills fields that are still empty on the seeded demo accounts, never deletes anything, leaves real users alone, and is safe to run on a live database.
+
 ### 5. Start the backend
 
 ```powershell

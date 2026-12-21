@@ -9,6 +9,7 @@
     "dev": "nodemon server.js",
     "dev:memory": "node scripts/dev-memory.js",
     "seed": "node seed/seed.js",
+    "seed:enrich": "node seed/enrich.js",
     "create-admin": "node seed/createAdmin.js",
     "test:smoke": "node scripts/smoke-test.js",
     "test:features": "node scripts/feature-test.js"
