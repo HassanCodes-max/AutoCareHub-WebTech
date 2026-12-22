@@ -122,5 +122,6 @@ Features and rules:
 - Chat interface with vehicle selector ("All my vehicles" or one vehicle), suggested questions, conversation history sidebar, new chat and clear history.
 - **Context-aware:** before each request the server collects the vehicle's details, mileage, latest service records, reminders with status and expense totals from MongoDB (and a fleet summary), and adds them to the system prompt.
 - Provider abstraction: Gemini by default, OpenAI by setting `AI_PROVIDER=openai`. Keys are read only from `backend/.env`.
-- Safety: the system prompt tells the model to use only the given data, not to invent records, to recommend a mechanic for safety-critical symptoms and to answer only vehicle topics. Every answer shows a disclaimer.
+- Safety: the system prompt tells the model to use only the given data, not to invent records, to recommend a mechanic for safety-critical symptoms and to answer only vehicle topics or questions about using AutoCare Hub. Every answer shows a disclaimer.
+- **Website help:** the system prompt includes an app guide (pages, menu items and button names), so the assistant can answer "how do I add a reminder?"-type questions. It is told to answer only from that guide and to say a feature does not exist rather than invent one. The guide lives in `prompts.js` and must be updated when features change.
 - Robustness: request timeout, rate limit (15/min per user), clear messages for not configured (`503`), invalid key/model (`502`), quota (`429`) and timeout (`504`). Other modules work normally without AI.
